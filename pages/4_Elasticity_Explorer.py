@@ -2,6 +2,8 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
+from data.ui_helpers import equation
+
 st.set_page_config(page_title="Elasticity Explorer", page_icon="🎯", layout="wide")
 
 st.title("🎯 Elasticity Explorer")
@@ -9,9 +11,20 @@ st.title("🎯 Elasticity Explorer")
 st.markdown(
     r"""
 **Price elasticity of demand** measures how much consumption reacts to a price change:
+"""
+)
 
-$$\eta_{p,Q} = \frac{\%\text{ change in quantity}}{\%\text{ change in price}} = \frac{dQ}{dp}\cdot\frac{p}{Q}$$
+equation(
+    r"\eta_{p,Q} = \frac{\%\text{ change in quantity}}{\%\text{ change in price}} = \frac{dQ}{dp}\cdot\frac{p}{Q}",
+    {
+        "η (eta)": "the elasticity itself — a unit-free number. |η| < 1 = inelastic, |η| > 1 = elastic, |η| = 1 = unit-elastic.",
+        "dQ/dp": "the slope of the demand curve, flipped (how quantity reacts to a tiny price change) — equals −1/b for our linear curve.",
+        "p, Q": "the price and quantity at the specific point on the curve you're inspecting (elasticity is different at every point on a straight line!).",
+    },
+)
 
+st.markdown(
+    """
 For electricity, demand is usually **inelastic**: consumers don't see real-time prices,
 have few substitutes, and can't easily change their habits — so a big price rise only
 produces a small drop in consumption. Play with the slider below to see how a linear
@@ -22,7 +35,8 @@ trying to maximise revenue.
 
 c1, c2 = st.columns([1, 2])
 with c1:
-    st.subheader("Demand curve: p = a − b·Q")
+    st.subheader("Demand curve")
+    st.latex(r"p = a - b\cdot Q")
     a = st.number_input("a (choke price €)", value=30.0, step=1.0)
     b = st.number_input("b (slope)", value=1.0, step=0.1, min_value=0.01)
     Q_point = st.slider("Pick a quantity Q to inspect", 0.1, a / b - 0.1, a / (2 * b), 0.1)
@@ -33,6 +47,9 @@ elasticity = (p_point / Q_point) * (-1 / b)  # dQ/dp = -1/b
 with c1:
     st.metric("Price at this quantity", f"{p_point:.2f} €")
     st.metric("Elasticity η at this point", f"{elasticity:.2f}")
+    st.caption(
+        f"η = (p/Q)·(dQ/dp) = ({p_point:.2f}/{Q_point:.2f}) × (−1/{b:g}) = **{elasticity:.2f}**"
+    )
     if elasticity <= -1:
         verdict = "**Elastic** — raising price here would *reduce* total revenue."
     elif -1 < elasticity < 0:

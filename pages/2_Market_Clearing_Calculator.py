@@ -2,6 +2,8 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
+from data.ui_helpers import equation
+
 st.set_page_config(page_title="Market Clearing Calculator", page_icon="💰", layout="wide")
 
 st.title("💰 Market Clearing Calculator")
@@ -10,25 +12,36 @@ st.markdown(
     r"""
 This page is the algebra behind the picture on the Merit Order page. We use **linear**
 inverse supply and demand functions:
-
-$$p_S(Q) = a_S + b_S \cdot Q \qquad p_D(Q) = a_D - b_D \cdot Q$$
-
-Set the intercepts and slopes, add an optional **tax** or **subsidy**, and the app solves
-for the market clearing price/volume and the consumer surplus (CS), producer surplus (PS),
-tax revenue / subsidy cost, and deadweight/welfare loss — exactly like the worked examples
-in Lecture 3 (Basics of Microeconomics).
 """
+)
+
+equation(
+    r"p_S(Q) = a_S + b_S \cdot Q \qquad p_D(Q) = a_D - b_D \cdot Q",
+    {
+        "p_S(Q), p_D(Q)": "the price supply/demand would need to clear a given quantity Q — i.e. the curves you see on the chart.",
+        "a_S, a_D": "intercepts — the minimum price a supplier will ever accept, and the maximum price a buyer will ever pay (the 'choke price').",
+        "b_S, b_D": "slopes — how steeply price has to move to bring one more unit of Q onto the market.",
+    },
+)
+
+st.markdown(
+    "Set the intercepts and slopes, add an optional **tax** or **subsidy**, and the app "
+    "solves for the market clearing price/volume and the consumer surplus (CS), producer "
+    "surplus (PS), tax revenue / subsidy cost, and deadweight/welfare loss — exactly like "
+    "the worked examples in Lecture 3 (Basics of Microeconomics)."
 )
 
 c1, c2, c3 = st.columns(3)
 with c1:
-    st.subheader("Demand: p = a_D − b_D·Q")
-    aD = st.number_input("a_D (choke price, €)", value=28.0, step=1.0)
-    bD = st.number_input("b_D (demand slope)", value=4.0, step=0.5, min_value=0.01)
+    st.subheader("Demand")
+    st.latex(r"p = a_D - b_D\cdot Q")
+    aD = st.number_input("$a_D$ (choke price, €)", value=28.0, step=1.0)
+    bD = st.number_input("$b_D$ (demand slope)", value=4.0, step=0.5, min_value=0.01)
 with c2:
-    st.subheader("Supply: p = a_S + b_S·Q")
-    aS = st.number_input("a_S (minimum supply price, €)", value=1.0, step=1.0)
-    bS = st.number_input("b_S (supply slope)", value=5.0, step=0.5, min_value=0.0)
+    st.subheader("Supply")
+    st.latex(r"p = a_S + b_S\cdot Q")
+    aS = st.number_input("$a_S$ (minimum supply price, €)", value=1.0, step=1.0)
+    bS = st.number_input("$b_S$ (supply slope)", value=5.0, step=0.5, min_value=0.0)
 with c3:
     st.subheader("Policy")
     policy = st.radio("Intervention", ["None", "Per-unit tax", "Per-unit subsidy",
@@ -149,6 +162,12 @@ with left:
 
 with right:
     st.subheader("Results")
+    st.caption(
+        "**CS** = consumer surplus (area between demand curve and price, what buyers gain) "
+        "· **PS** = producer surplus (area between price and supply curve, what sellers gain) "
+        "· **TW** = total welfare = CS + PS (+ any tax revenue / − subsidy cost) "
+        "· **DWL** = deadweight loss, welfare destroyed by the policy that nobody captures."
+    )
     for label, r in results.items():
         st.markdown(f"**{label}**")
         st.write(f"- Quantity: `{r['Q']:.2f}`")
@@ -162,6 +181,23 @@ with right:
         if "DWL" in r:
             st.write(f"- 🔻 Deadweight loss vs baseline: `{r['DWL']:.2f}`")
         st.markdown("---")
+
+with st.expander("🔢 How the baseline equilibrium is actually solved (updates live)"):
+    st.markdown(
+        "Set supply equal to demand, $p_S(Q)=p_D(Q)$, and solve for Q — with your current "
+        "numbers, that's:"
+    )
+    st.latex(
+        rf"a_S + b_S Q = a_D - b_D Q \;\Rightarrow\; Q^* = \frac{{a_D - a_S}}{{b_D + b_S}}"
+        rf" = \frac{{{aD:g} - {aS:g}}}{{{bD:g} + {bS:g}}} = {Q0:.2f}"
+    )
+    st.latex(rf"p^* = a_D - b_D\cdot Q^* = {aD:g} - {bD:g}\times {Q0:.2f} = {p0:.2f}\ €")
+    st.markdown(
+        "**Try it:** raise `a_D` (consumers willing to pay more at zero quantity) and watch "
+        "both `Q*` and `p*` rise. Raise `b_S` (supply gets steeper / more inelastic) and "
+        "watch `Q*` fall while `p*` rises — the same demand now has to 'push' harder against "
+        "a stiffer supply curve to clear the market."
+    )
 
 with st.expander("💡 Try this"):
     st.markdown(

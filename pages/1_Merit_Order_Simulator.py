@@ -20,6 +20,13 @@ demand slider to see the price move.
 """
 )
 
+st.latex(r"p^{*} = c_{\text{marginal plant}}(\text{last GW needed to meet demand})")
+st.caption(
+    "**p\\*** = the market clearing price. **Marginal plant** = the *most expensive* plant "
+    "still needed to cover the last GW of demand — everyone dispatched gets paid this same "
+    "price, however cheap they actually are (their profit is the gap = **contribution margin**)."
+)
+
 DEFAULT_FLEET = pd.DataFrame(
     [
         {"Technology": "Wind", "Capacity (GW)": 20.0, "Marginal cost (€/MWh)": 0.0},

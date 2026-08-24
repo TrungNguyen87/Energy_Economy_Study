@@ -38,8 +38,9 @@ with st.expander("💡 Show solution"):
 **a) Free market:** set $p_D(Q) = p_S(Q)$: $28 - 4Q = 1 + 5Q \Rightarrow Q^* = 3$,
 $p^* = 16$. $CS = 0.5 \cdot 4 \cdot 3^2 = 18$. $PS = 0.5 \cdot 5 \cdot 3^2 = 22.5$.
 
-**b) With the tax:** consumers still face $p_D(Q)$, producers now receive $p_S(Q)+t$ is
-wrong direction — instead the wedge is $p_D(Q) = p_S(Q) + t$:
+**b) With the tax:** the tax drives a wedge between what consumers pay and what producers
+keep: consumers still face $p_D(Q)$, but producers only keep $p_D(Q) - t$, so the new
+equilibrium solves $p_D(Q) = p_S(Q) + t$:
 $28 - 4Q = 1 + 5Q + 9 \Rightarrow 18 = 9Q \Rightarrow Q_t = 2$.
 Consumer price $p_c = 28 - 4(2) = 20$. Producer price $p_p = p_c - t = 11$
 (check: $1 + 5(2) = 11$ ✓).
