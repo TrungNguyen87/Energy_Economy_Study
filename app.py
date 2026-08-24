@@ -40,6 +40,10 @@ with col1:
   that means for pricing power.
 - **Two-Node Congestion Sandbox** — connect two markets with a limited transmission
   line and watch congestion rent appear.
+- **Transmission Shadow Prices** — reproduces the course's Pyomo/GLPK programming
+  exercise: two generators sharing a line, and what each constraint's shadow price means.
+- **Multi-Zone Market Simulator** — a real linear-programming market model (à la PyPSA)
+  across up to three zones, with variable wind, storage, and price-sensitive demand.
         """
     )
 
@@ -77,6 +81,8 @@ If you're brand new to the material, a sensible order is:
 4. **LCOE & Investment Calculator** (how a generator decides whether to get built)
 5. **Power Trader Game** (put it all together under pressure)
 6. **Quiz Challenge** (check what stuck)
+7. **Transmission Shadow Prices** and **Multi-Zone Market Simulator** (once you're
+   comfortable with the ideas, see them solved properly as linear programs)
 
 Have fun — and remember that in real electricity markets, the stakes are usually higher
 than your score here, but the logic is exactly the same.
