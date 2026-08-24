@@ -3,6 +3,8 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from data.ui_helpers import equation
+
 st.set_page_config(page_title="LCOE & Investment Calculator", page_icon="📈", layout="wide")
 
 st.title("📈 LCOE & Investment Calculator")
@@ -12,13 +14,33 @@ st.markdown(
 Every generation investment decision boils down to comparing money spent **now** against
 money earned **over the plant's lifetime** — but a euro next year is worth less than a
 euro today. This page implements the core formulas from Lecture 6 (Financial Management):
-
-$$PVF(r,T) = \sum_{t=1}^{T}\frac{1}{(1+r)^t} = \frac{1}{r}\left[1-\frac{1}{(1+r)^T}\right]
-\qquad a(r,T) = \frac{1}{PVF(r,T)}$$
-
-$$NPV = -I_0 + (U - V - B)\cdot PVF(r,T) \qquad
-LCOE = \frac{1}{Q}\Big(I_0\cdot a(r,T) + B\Big) + o$$
 """
+)
+
+equation(
+    r"PVF(r,T) = \sum_{t=1}^{T}\frac{1}{(1+r)^t} = \frac{1}{r}\left[1-\frac{1}{(1+r)^T}\right]"
+    r"\qquad a(r,T) = \frac{1}{PVF(r,T)}",
+    {
+        "PVF(r,T)": "Present Value Factor — how many 'euros-per-year-forever' one euro paid *today* is worth, given rate *r* over *T* years.",
+        "r": "discount rate / hurdle rate (your minimum acceptable return, i.e. WACC).",
+        "T": "project lifetime, in years.",
+        "a(r,T)": "annuity factor — the inverse of PVF; turns a one-off lump sum into an equivalent constant yearly payment.",
+    },
+)
+
+equation(
+    r"NPV = -I_0 + (U - V - B)\cdot PVF(r,T) \qquad "
+    r"LCOE = \frac{1}{Q}\Big(I_0\cdot a(r,T) + B\Big) + o",
+    {
+        "I_0": "upfront investment (capex), in €.",
+        "U": "yearly revenue (energy sold × price), in €/a.",
+        "V": "yearly variable/fuel cost, in €/a.",
+        "B": "yearly fixed O&M cost, in €/a.",
+        "Q": "yearly energy production, in MWh/a.",
+        "o": "variable cost per unit of output, in €/MWh.",
+        "NPV": "Net Present Value — total profit today, in €. Positive = worth building.",
+        "LCOE": "Levelised Cost Of Electricity — the break-even price, in €/MWh.",
+    },
 )
 
 c1, c2, c3 = st.columns(3)
@@ -65,6 +87,27 @@ st.caption(
     f"Annuity factor a(r,T) = {annuity_factor:.4f}   |   "
     f"Cashflow before capex, per year = {annual_cf:,.0f} €/a"
 )
+
+with st.expander("🔢 See your numbers plugged into the formula (updates live)"):
+    st.markdown("With **your current inputs**, the LCOE formula becomes:")
+    st.latex(
+        rf"LCOE = \frac{{1}}{{{Q:,.0f}}}\Big({I0:,.0f}\times {annuity_factor:.4f} + {B:,.0f}\Big)"
+        rf" + {marginal_cost:.1f} = {LCOE:,.1f}\ \text{{€/MWh}}"
+    )
+    st.markdown("...and NPV becomes:")
+    st.latex(
+        rf"NPV = -{I0:,.0f} + ({U_per_a:,.0f} - {V_per_a:,.0f} - {B:,.0f})\times {PVF:.2f}"
+        rf" = {NPV:,.0f}\ €"
+    )
+    st.markdown(
+        "**Try it:** drag *full load hours* down — watch `Q` in the denominator shrink and "
+        "LCOE shoot up (the same fixed costs now get spread over less energy). Then drag the "
+        "*hurdle rate* up — `PVF` shrinks, so the annuity factor `a(r,T) = 1/PVF` grows, which "
+        "makes the annualised investment `I₀·a(r,T)` bigger and pushes LCOE up too. Both a "
+        "low capacity factor and a high required return punish low-FLH technologies (like "
+        "solar) more than high-FLH ones (like nuclear or CCGT) — that's why capital-light, "
+        "high-FLH plants are more forgiving of a jumpy discount rate."
+    )
 
 # --- IRR via bisection ---
 def npv_at_rate(r):

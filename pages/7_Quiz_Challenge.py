@@ -3,6 +3,7 @@ import random
 import streamlit as st
 
 from data.quiz_questions import QUESTIONS
+from data.ui_helpers import TOPIC_STUDY_MAP, study_plan
 
 st.set_page_config(page_title="Quiz Challenge", page_icon="❓", layout="wide")
 
@@ -64,6 +65,10 @@ if st.session_state.quiz_idx >= N_QUESTIONS_PER_ROUND:
     else:
         st.error("🔁 **Keep studying** — work through the study guide and try again.")
 
+    st.divider()
+    study_plan(st.session_state.quiz_log)
+
+    st.divider()
     st.subheader("Review")
     for row in st.session_state.quiz_log:
         icon = "✅" if row["correct"] else "❌"
@@ -133,6 +138,13 @@ else:
         st.error("Not quite.")
 
     st.info(f"💡 {question['explain']}")
+
+    if chosen != correct_idx:
+        _, page_path, page_label, _ = TOPIC_STUDY_MAP.get(
+            question["topic"], (99, None, "Course notes", "")
+        )
+        if page_path:
+            st.page_link(page_path, label=f"↪ Shaky on {question['topic']}? Try {page_label}")
 
     if st.button("➡️ Next question", type="primary"):
         st.session_state.quiz_idx += 1
