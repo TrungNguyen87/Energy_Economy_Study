@@ -1,0 +1,122 @@
+import numpy as np
+import plotly.graph_objects as go
+import streamlit as st
+
+st.set_page_config(page_title="Two-Node Congestion Sandbox", page_icon="🔌", layout="wide")
+
+st.title("🔌 Two-Node Transmission Congestion Sandbox")
+
+st.markdown(
+    r"""
+Two regions, each with their own generator supply curve and fixed (inelastic) demand,
+connected by one transmission line of capacity $K$. This reproduces the two-node example
+from Lecture 9 (The Electricity Grid), based on Strbac & Kirschen.
+
+$$P_1(Q_1) = a_1 + b_1 Q_1 \qquad P_2(Q_2) = a_2 + b_2 Q_2$$
+
+Node 1's demand is $Q_1^B$, node 2's demand is $Q_2^B$. The flow from node 1 → 2 is
+$F = Q_1 - Q_1^B = Q_2^B - Q_2$, capped at $|F|\le K$.
+"""
+)
+
+c1, c2, c3 = st.columns(3)
+with c1:
+    st.subheader("Node 1")
+    a1 = st.number_input("a₁ (€/MWh)", value=10.0, step=1.0)
+    b1 = st.number_input("b₁ (slope)", value=0.01, step=0.005, format="%.3f")
+    demand1 = st.number_input("Demand Q₁ᴮ (MW)", value=500.0, step=50.0)
+with c2:
+    st.subheader("Node 2")
+    a2 = st.number_input("a₂ (€/MWh)", value=13.0, step=1.0)
+    b2 = st.number_input("b₂ (slope)", value=0.02, step=0.005, format="%.3f")
+    demand2 = st.number_input("Demand Q₂ᴮ (MW)", value=1500.0, step=50.0)
+with c3:
+    st.subheader("Transmission line")
+    K = st.slider("Capacity K (MW)", 0, 2000, 400, 10)
+
+total_demand = demand1 + demand2
+
+# Unconstrained (K=inf) solution: equalise prices, Q1+Q2 = total_demand
+# a1 + b1*Q1 = a2 + b2*(total_demand - Q1)
+Q1_inf = (a2 - a1 + b2 * total_demand) / (b1 + b2)
+Q1_inf = np.clip(Q1_inf, 0, total_demand)
+Q2_inf = total_demand - Q1_inf
+p_inf = a1 + b1 * Q1_inf
+F_inf = Q1_inf - demand1
+
+# Separate markets (K=0)
+Q1_0, Q2_0 = demand1, demand2
+p1_0 = a1 + b1 * Q1_0
+p2_0 = a2 + b2 * Q2_0
+
+# Constrained by K
+if abs(F_inf) <= K:
+    Q1_K, Q2_K = Q1_inf, Q2_inf
+    p1_K = p2_K = p_inf
+    F_K = F_inf
+else:
+    F_K = np.sign(F_inf) * K
+    Q1_K = demand1 + F_K
+    Q2_K = demand2 - F_K
+    p1_K = a1 + b1 * Q1_K
+    p2_K = a2 + b2 * Q2_K
+
+congestion_rent = abs(p1_K - p2_K) * abs(F_K)
+
+st.divider()
+tbl1, tbl2, tbl3 = st.columns(3)
+for col, title, Q1v, Q2v, p1v, p2v, Fv in [
+    (tbl1, "K = 0 (separate markets)", Q1_0, Q2_0, p1_0, p2_0, 0.0),
+    (tbl3, f"K = {K} MW (your setting)", Q1_K, Q2_K, p1_K, p2_K, F_K),
+    (tbl2, "K = ∞ (single market)", Q1_inf, Q2_inf, p_inf, p_inf, F_inf),
+]:
+    with col:
+        st.markdown(f"**{title}**")
+        st.write(f"Q₁ = {Q1v:.0f} MW,  P₁ = {p1v:.2f} €/MWh")
+        st.write(f"Q₂ = {Q2v:.0f} MW,  P₂ = {p2v:.2f} €/MWh")
+        st.write(f"Flow 1→2 = {Fv:.0f} MW")
+        st.write(f"Congestion rent = {abs(p1v-p2v)*abs(Fv):.0f} €/h")
+
+st.divider()
+st.subheader("Congestion rent as a function of transmission capacity")
+Ks = np.linspace(0, max(abs(F_inf) * 1.6, 100), 100)
+rents = []
+for k in Ks:
+    if abs(F_inf) <= k:
+        rents.append(0.0)
+    else:
+        f = np.sign(F_inf) * k
+        q1 = demand1 + f
+        q2 = demand2 - f
+        pp1 = a1 + b1 * q1
+        pp2 = a2 + b2 * q2
+        rents.append(abs(pp1 - pp2) * abs(f))
+
+fig = go.Figure()
+fig.add_trace(go.Scatter(x=Ks, y=rents, mode="lines", line=dict(color="#7c3aed", width=3)))
+fig.add_vline(x=K, line=dict(color="#dc2626", dash="dot"))
+fig.update_xaxes(title="Line capacity K (MW)")
+fig.update_yaxes(title="Congestion rent (€/h)")
+fig.update_layout(height=360, margin=dict(t=20))
+st.plotly_chart(fig, use_container_width=True)
+
+st.caption(
+    "Notice the congestion rent is **zero at both extremes** (no interconnection at all, "
+    "or so much interconnection that prices fully converge) and **peaks somewhere in the "
+    "middle** — the network operator earns most from moderate, binding scarcity, exactly "
+    "as in the lecture's figure from Kirschen."
+)
+
+with st.expander("💡 Reproduce the lecture's worked numbers"):
+    st.markdown(
+        """
+With the defaults above (`a₁=10, b₁=0.01, Q₁ᴮ=500, a₂=13, b₂=0.02, Q₂ᴮ=1500`):
+
+- **K = 0**: P₁ = 15 €/MWh, P₂ = 43 €/MWh (separate markets)
+- **K = ∞**: Q₁ = 1433 MW, Q₂ = 567 MW, common price ≈ 24.33 €/MWh, flow = 933 MW
+- **K = 400 MW**: Q₁ = 900, P₁ = 19 €/MWh; Q₂ = 1100, P₂ = 35 €/MWh; congestion rent = 6400 €/h
+
+These match the numbers worked through in Lecture 9. Try dragging K from 0 to 2000 and
+watch the two prices converge.
+        """
+    )
