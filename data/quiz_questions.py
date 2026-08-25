@@ -20,14 +20,14 @@ QUESTIONS = [
         ],
         "answer": 0,
         "explain": "The energy trilemma balances sustainability (environmental/social constraints), "
-                   "reliability (always meeting demand) and affordability (reasonable cost) — these can conflict.",
+                   "reliability (always meeting demand) and affordability (reasonable cost): these can conflict.",
         "topic": "Introduction",
     },
     {
         "q": "In 1865, William Stanley Jevons' 'The Coal Question' introduced what famous paradox?",
         "options": [
             "The Coase Theorem",
-            "Jevons' Paradox — improving fuel efficiency can increase total consumption",
+            "Jevons' Paradox: improving fuel efficiency can increase total consumption",
             "The missing money problem",
             "Peak oil theory",
         ],
@@ -84,7 +84,7 @@ QUESTIONS = [
         ],
         "answer": 1,
         "explain": "The Fictive Efficiency (Physical Energy Accounting) Method assumes 100% conversion "
-                   "efficiency for wind, solar and hydro — this is why it can make renewables look like a "
+                   "efficiency for wind, solar and hydro: this is why it can make renewables look like a "
                    "smaller share of 'primary energy' than their real contribution.",
         "topic": "Energy Balances",
     },
@@ -138,7 +138,7 @@ QUESTIONS = [
         ],
         "answer": 1,
         "explain": "A tax raises the price to consumers, lowers the price received by producers, reduces the "
-                   "quantity traded, and creates a deadweight loss — even though the tax revenue itself still "
+                   "quantity traded, and creates a deadweight loss, even though the tax revenue itself still "
                    "counts towards total welfare (if spent well).",
         "topic": "Microeconomics",
     },
@@ -180,7 +180,7 @@ QUESTIONS = [
         ],
         "answer": 1,
         "explain": "Consumers rarely see real-time prices (hidden in monthly bills), lack easy substitutes, and "
-                   "find switching cumbersome — all reasons demand responds only weakly to price.",
+                   "find switching cumbersome: all reasons demand responds only weakly to price.",
         "topic": "Microeconomics",
     },
     {
@@ -208,7 +208,7 @@ QUESTIONS = [
             "CO₂ emissions only",
         ],
         "answer": 1,
-        "explain": "The merit order stacks generators from lowest to highest marginal cost — this is the "
+        "explain": "The merit order stacks generators from lowest to highest marginal cost: this is the "
                    "electricity market's inverse supply curve.",
         "topic": "Electricity Markets",
     },
@@ -278,7 +278,7 @@ QUESTIONS = [
         ],
         "answer": 1,
         "explain": "If price spikes are rare or capped, infrequently-running peaking plants may not earn enough "
-                   "revenue to cover their fixed costs — the 'missing money' that capacity mechanisms try to fix.",
+                   "revenue to cover their fixed costs: the 'missing money' that capacity mechanisms try to fix.",
         "topic": "Electricity Markets",
     },
 
@@ -287,7 +287,7 @@ QUESTIONS = [
         "q": "An electricity generator, who benefits when prices rise, is said to have a natural:",
         "options": ["Short position", "Long position", "Neutral position", "Hedged position"],
         "answer": 1,
-        "explain": "Generators are naturally 'long' on electricity — higher prices increase their revenue.",
+        "explain": "Generators are naturally 'long' on electricity. Higher prices increase their revenue.",
         "topic": "Energy Trading",
     },
     {
@@ -296,11 +296,11 @@ QUESTIONS = [
         "options": [
             "A long futures position",
             "A short futures position",
-            "No position — futures don't create exposure",
+            "No position: futures don't create exposure",
             "An option position",
         ],
         "answer": 1,
-        "explain": "Selling a future creates a short futures position — the generator now benefits if the spot "
+        "explain": "Selling a future creates a short futures position: the generator now benefits if the spot "
                    "price falls below the future price, offsetting their long physical position.",
         "topic": "Energy Trading",
     },
@@ -357,19 +357,19 @@ QUESTIONS = [
         ],
         "answer": 2,
         "explain": "Money today can be invested to earn interest, so it is worth more than the same nominal "
-                   "amount received later — this is why we discount future cash flows.",
+                   "amount received later: this is why we discount future cash flows.",
         "topic": "Financial Management",
     },
     {
         "q": "The Net Present Value (NPV) of an investment is positive. What does this mean?",
         "options": [
             "The investment should be rejected",
-            "The investment is expected to earn more than the discount/hurdle rate — it's worthwhile",
+            "The investment is expected to earn more than the discount/hurdle rate: it's worthwhile",
             "The investment has no risk",
             "The payback period is longer than the lifetime",
         ],
         "answer": 1,
-        "explain": "NPV > 0 means the investment's discounted returns exceed its cost — it beats the "
+        "explain": "NPV > 0 means the investment's discounted returns exceed its cost: it beats the "
                    "alternative of investing at the hurdle rate elsewhere.",
         "topic": "Financial Management",
     },
@@ -395,7 +395,7 @@ QUESTIONS = [
             "Market price divided by capacity factor",
         ],
         "answer": 1,
-        "explain": "LCOE = (1/Q)(I₀·a(r,T) + B) + o — it spreads annualised capital and fixed O&M costs over "
+        "explain": "LCOE = (1/Q)(I₀·a(r,T) + B) + o: it spreads annualised capital and fixed O&M costs over "
                    "annual production, then adds the variable/marginal cost.",
         "topic": "Financial Management",
     },
@@ -442,12 +442,12 @@ QUESTIONS = [
         "options": [
             "Low full-load-hour (peaking) operation",
             "High full-load-hour (baseload) operation",
-            "It doesn't matter — it's always optimal",
+            "It doesn't matter: it's always optimal",
             "Only for balancing markets",
         ],
         "answer": 1,
         "explain": "High-fixed/low-variable-cost plants (like nuclear) need many operating hours to spread "
-                   "their fixed costs — they're the baseload technology in the screening curve.",
+                   "their fixed costs: they're the baseload technology in the screening curve.",
         "topic": "Investment",
     },
     {
@@ -473,8 +473,8 @@ QUESTIONS = [
             "Calculate carbon prices",
         ],
         "answer": 0,
-        "explain": "During scarcity, price can rise to VOLL — a proxy for how much consumers value not being "
-                   "cut off — letting generators (including peakers) recover fixed costs during these hours.",
+        "explain": "During scarcity, price can rise to VOLL. A proxy for how much consumers value not being "
+                   "cut off, letting generators (including peakers) recover fixed costs during these hours.",
         "topic": "Investment",
     },
 
@@ -513,7 +513,7 @@ QUESTIONS = [
         "options": [
             "Because of rising fuel costs",
             "Because they produce simultaneously (correlated output), pushing down the price precisely when "
-            "they're generating — they 'eat their own revenue'",
+            "they're generating: they 'eat their own revenue'",
             "Because governments ban high renewable prices",
             "Because storage is banned",
         ],
@@ -534,7 +534,7 @@ QUESTIONS = [
         ],
         "answer": 1,
         "explain": "If renewables enter because of a CO₂ price (an efficient system-wide signal) rather than "
-                   "being forced in beyond the market equilibrium, market value need not decline — even up "
+                   "being forced in beyond the market equilibrium, market value need not decline, even up "
                    "to 100% renewables, given enough flexibility.",
         "topic": "Renewables Support",
     },
@@ -562,7 +562,7 @@ QUESTIONS = [
             "Zero, by definition",
         ],
         "answer": 1,
-        "explain": "Congestion rent = ΔP × F — collected by the network/market operator when a constrained "
+        "explain": "Congestion rent = ΔP × F, collected by the network/market operator when a constrained "
                    "line prevents prices from fully converging.",
         "topic": "The Grid",
     },
@@ -617,7 +617,7 @@ QUESTIONS = [
             "Only industrial consumers pay",
         ],
         "answer": 1,
-        "explain": "Unlike the UK and some other markets, in Germany only loads pay grid fees — a point of "
+        "explain": "Unlike the UK and some other markets, in Germany only loads pay grid fees: a point of "
                    "ongoing policy debate, especially given regional cost differences from renewables build-out.",
         "topic": "The Grid",
     },
@@ -633,7 +633,7 @@ QUESTIONS = [
             "Be unrelated to the interest rate",
         ],
         "answer": 1,
-        "explain": "Hotelling's Rule: p_t = c + λ(1+i)^t — the scarcity rent λ_t grows at the discount rate, "
+        "explain": "Hotelling's Rule: p_t = c + λ(1+i)^t: the scarcity rent λ_t grows at the discount rate, "
                    "so resource owners are indifferent between extracting now or later.",
         "topic": "Resource Management",
     },
@@ -662,7 +662,7 @@ QUESTIONS = [
         ],
         "answer": 0,
         "explain": "Real markets see reserve growth from exploration, technology-driven cost changes (e.g. "
-                   "fracking), OPEC-style market power, and demand shocks — all of which the simple model "
+                   "fracking), OPEC-style market power, and demand shocks: all of which the simple model "
                    "assumes away.",
         "topic": "Resource Management",
     },
@@ -676,7 +676,7 @@ QUESTIONS = [
             "A random walk",
         ],
         "answer": 1,
-        "explain": "Hubbert modelled production as the derivative of a logistic curve — production rises, "
+        "explain": "Hubbert modelled production as the derivative of a logistic curve: production rises, "
                    "peaks, then declines as the finite resource is depleted.",
         "topic": "Resource Management",
     },
@@ -703,7 +703,7 @@ QUESTIONS = [
         "options": [
             "The exporter/producer",
             "The importer, who must pay for a minimum contracted volume even if they use less",
-            "Neither party — volume risk doesn't exist in LTCs",
+            "Neither party: volume risk doesn't exist in LTCs",
             "The transmission system operator",
         ],
         "answer": 1,
@@ -758,13 +758,13 @@ QUESTIONS = [
         "q": "Under a Cap-and-Trade system (like the EU ETS), which is fixed by the regulator?",
         "options": [
             "The price of allowances",
-            "The volume (cap) of allowed emissions — the price then emerges from trading",
+            "The volume (cap) of allowed emissions: the price then emerges from trading",
             "Both price and volume are fixed",
             "Neither price nor volume is regulated",
         ],
         "answer": 1,
         "explain": "Cap-and-trade fixes the quantity (cap); the market then discovers the price through "
-                   "trading of allowances — the reverse of a carbon tax, which fixes price and lets volume "
+                   "trading of allowances: the reverse of a carbon tax, which fixes price and lets volume "
                    "adjust.",
         "topic": "Carbon Markets",
     },
@@ -779,7 +779,7 @@ QUESTIONS = [
         ],
         "answer": 1,
         "explain": "The Coase Theorem implies the initial allocation of allowances doesn't affect the final "
-                   "efficient equilibrium (given low transaction costs) — only who benefits from it.",
+                   "efficient equilibrium (given low transaction costs): only who benefits from it.",
         "topic": "Carbon Markets",
     },
     {
@@ -837,7 +837,7 @@ QUESTIONS = [
             "Prices actually are always zero in that scenario",
         ],
         "answer": 0,
-        "explain": "Storage introduces real (opportunity) costs into pricing — the hydrogen turbine's cost "
+        "explain": "Storage introduces real (opportunity) costs into pricing: the hydrogen turbine's cost "
                    "sets a positive price when wind is scarce, and even the electrolyser bids above zero "
                    "since it can profit from selling the hydrogen later.",
         "topic": "The Future",

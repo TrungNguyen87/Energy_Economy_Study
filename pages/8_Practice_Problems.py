@@ -7,7 +7,7 @@ st.title("📝 Practice Problems")
 st.markdown(
     """
 Worked exercises adapted from the course's problem sets. Try each one on paper (or in your
-head) before expanding the solution — the point is to struggle a little first. These
+head) before expanding the solution: the point is to struggle a little first. These
 complement the interactive simulators: work through the numbers here, then go verify your
 intuition on the matching simulator page.
 """
@@ -50,7 +50,7 @@ new $PS = 0.5\cdot5\cdot2^2=10$. Total welfare with tax $= CS+PS+\text{Revenue} 
 versus $CS+PS=40.5$ without. **DWL $= 40.5 - 36 = 4.5$.**
 
 Go reproduce this exactly on the **Market Clearing Calculator** page (it's the built-in
-"Try this" example there) — set $a_D=28, b_D=4, a_S=1, b_S=5$, policy = per-unit tax,
+"Try this" example there), set $a_D=28, b_D=4, a_S=1, b_S=5$, policy = per-unit tax,
 amount = 9.
 """
     )
@@ -71,7 +71,7 @@ A system has the following plants available, in order of marginal cost:
 
 **a)** System demand is 30 GW. What is the clearing price, and which plant is marginal?
 
-**b)** Now wind output rises to 18 GW (more capacity, or a windier day — same idea) while
+**b)** Now wind output rises to 18 GW (more capacity, or a windier day: same idea) while
 demand stays at 30 GW. What happens to the clearing price? This is the **merit order
 effect**.
 """
@@ -79,15 +79,15 @@ effect**.
 with st.expander("💡 Show solution"):
     st.markdown(
         """
-**a)** Stack in order: Wind (0–10 GW), Nuclear (10–18 GW), Lignite (18–30 GW) — cumulative
+**a)** Stack in order: Wind (0–10 GW), Nuclear (10–18 GW), Lignite (18–30 GW): cumulative
 capacity reaches exactly 30 GW at the top of Lignite. The marginal plant is **Lignite**,
 clearing price **25 €/MWh**.
 
 **b)** With 18 GW of wind: Wind (0–18), Nuclear (18–26), and only 4 GW of Lignite needed
 (26–30 GW) to meet demand. The marginal plant is still **Lignite**, so the price is still
-**25 €/MWh** in this case — but if wind had risen further (say to 23 GW), Nuclear would
+**25 €/MWh** in this case, but if wind had risen further (say to 23 GW), Nuclear would
 become marginal at **15 €/MWh**. This is the merit order effect: cheap renewables push
-expensive fossil plants **down and off** the stack, lowering the clearing price — even
+expensive fossil plants **down and off** the stack, lowering the clearing price, even
 though renewables themselves bid at zero.
 
 Try both scenarios on the **Merit Order Simulator** page directly.
@@ -119,7 +119,7 @@ $LCOE = \frac{124{,}000{,}000 \times 0.0783 + 3{,}500{,}000}{260{,}000} + 0
 \approx \frac{9{,}709{,}000+3{,}500{,}000}{260{,}000} \approx 50.8$ €/MWh.
 
 **b)** At a guaranteed 65 €/MWh, revenue clearly exceeds LCOE of ≈51 €/MWh, so **NPV is
-positive** — worth building. Plug the same numbers into the **LCOE & Investment
+positive**: worth building. Plug the same numbers into the **LCOE & Investment
 Calculator** page to check the exact NPV and IRR.
 """
     )
@@ -143,8 +143,7 @@ with st.expander("💡 Show solution"):
     st.markdown(
         """
 **a)** No trade possible: $Q_1=500 \\Rightarrow P_1 = 10+0.01(500)=15$ €/MWh.
-$Q_2=1500 \\Rightarrow P_2 = 13+0.02(1500)=43$ €/MWh. Region 2 is far more expensive —
-there's a strong incentive to trade.
+$Q_2=1500 \\Rightarrow P_2 = 13+0.02(1500)=43$ €/MWh. Region 2 is far more expensive: there's a strong incentive to trade.
 
 **b)** Equalise prices with total demand 2000 MW fixed: solving
 $10+0.01Q_1 = 13+0.02(2000-Q_1)$ gives $Q_1\\approx1433$, $Q_2\\approx567$,
@@ -153,9 +152,9 @@ common price $\\approx24.33$ €/MWh, flow from 1→2 $\\approx933$ MW.
 **c)** The unconstrained flow (933 MW) exceeds K=400 MW, so the line is congested:
 flow is capped at exactly 400 MW. $Q_1 = 500+400=900 \\Rightarrow P_1=19$ €/MWh.
 $Q_2 = 1500-400=1100 \\Rightarrow P_2=35$ €/MWh. **Congestion rent** $=(35-19)\\times400=
-6{,}400$ €/h — collected by whoever owns transmission rights on the interconnector.
+6{,}400$ €/h, collected by whoever owns transmission rights on the interconnector.
 
-Reproduce all three cases on the **Congestion Sandbox** page — its defaults are exactly
+Reproduce all three cases on the **Congestion Sandbox** page: its defaults are exactly
 these numbers.
 """
     )
@@ -184,10 +183,10 @@ indifferent about *when* to extract: $p_t = p_0 (1+r)^t$.
 $p_{10} = 20 \times (1.05)^{10} \approx 20 \times 1.629 \approx 32.6$ €/MWh.
 
 **b)** If price grew **faster** than r%, every owner would want to wait (hold reserves in
-the ground, since the resource appreciates faster than money in the bank) — supply today
+the ground, since the resource appreciates faster than money in the bank). Supply today
 would dry up, pushing today's price up until the growth rate falls back to r%. If price
 grew **slower** than r%, everyone would extract and sell immediately, crashing today's
-price. Only growth at exactly r% is an equilibrium — this is why scarcity rent is often
+price. Only growth at exactly r% is an equilibrium. This is why scarcity rent is often
 called the "user cost" of extraction: it's the opportunity cost of not saving the resource
 for later.
 """
@@ -196,6 +195,6 @@ for later.
 st.divider()
 st.caption(
     "These problems are adapted from the course's exercise sheets (market clearing/tax "
-    "incidence, merit order, LCOE, congestion, and resource economics) — see the Beginner's "
+    "incidence, merit order, LCOE, congestion, and resource economics): see the Beginner's "
     "Study Guide for the underlying theory behind each one."
 )

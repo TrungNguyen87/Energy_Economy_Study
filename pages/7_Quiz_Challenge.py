@@ -11,7 +11,7 @@ st.title("❓ Quiz Challenge")
 
 st.markdown(
     f"""
-**{len(QUESTIONS)} exam-style questions** pulled straight from the course — introduction,
+**{len(QUESTIONS)} exam-style questions** pulled straight from the course: introduction,
 energy balances, microeconomics, electricity markets, energy trading, financial management,
 investment, renewables support, the grid, resource management, gas markets, carbon markets,
 and the future of the energy system. Shuffled every playthrough, with instant explanations
@@ -57,13 +57,13 @@ if st.session_state.quiz_idx >= N_QUESTIONS_PER_ROUND:
     st.metric("Best streak", st.session_state.quiz_best_streak)
 
     if pct >= 90:
-        st.success("🏆 **Outstanding** — that's exam-ready mastery.")
+        st.success("🏆 **Outstanding**: that's exam-ready mastery.")
     elif pct >= 70:
-        st.info("🥈 **Solid grasp** — a bit more review and you'll be in top shape.")
+        st.info("🥈 **Solid grasp**: a bit more review and you'll be in top shape.")
     elif pct >= 50:
-        st.warning("📚 **Getting there** — revisit the topics you missed below.")
+        st.warning("📚 **Getting there**: revisit the topics you missed below.")
     else:
-        st.error("🔁 **Keep studying** — work through the study guide and try again.")
+        st.error("🔁 **Keep studying**: work through the study guide and try again.")
 
     st.divider()
     study_plan(st.session_state.quiz_log)

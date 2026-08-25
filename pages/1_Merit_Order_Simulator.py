@@ -3,6 +3,8 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from data.ui_helpers import equation
+
 st.set_page_config(page_title="Merit Order Simulator", page_icon="📊", layout="wide")
 
 st.title("📊 Merit Order Simulator")
@@ -11,7 +13,7 @@ st.markdown(
     """
 The **merit order** is what you get when you line up every generator in a market from
 *cheapest marginal cost* to *most expensive*. As demand rises, the market has to call on
-more and more expensive plants to meet it — and (in a competitive market) **every
+more and more expensive plants to meet it, and (in a competitive market) **every
 generator gets paid the marginal cost of the last, most expensive plant needed**: the
 **market clearing price**.
 
@@ -20,12 +22,55 @@ demand slider to see the price move.
 """
 )
 
-st.latex(r"p^{*} = c_{\text{marginal plant}}(\text{last GW needed to meet demand})")
+st.subheader("The model in three equations")
 st.caption(
-    "**p\\*** = the market clearing price. **Marginal plant** = the *most expensive* plant "
-    "still needed to cover the last GW of demand — everyone dispatched gets paid this same "
-    "price, however cheap they actually are (their profit is the gap = **contribution margin**)."
+    "Each of the three sliders below feeds exactly one of these equations. Nothing else is "
+    "going on: change a slider and you are changing one of these inputs."
 )
+
+m1, m2, m3 = st.columns(3)
+with m1:
+    st.markdown("**① Weather → what is available**")
+    st.latex(r"\hat{P}_i = P_i^{\mathrm{nom}} \times CF_i")
+    st.caption(
+        "The **Weather** sliders set $CF_i$, the capacity factor of wind and solar. A 20 GW "
+        "wind fleet at $CF=0.6$ can only offer 12 GW into this hour. Every other technology "
+        "has $CF=1$ here, so its available capacity is its nameplate capacity."
+    )
+with m2:
+    st.markdown("**② CO₂ price → what it costs to run**")
+    st.latex(r"c_i^{\mathrm{eff}} = c_i + e_i \times p_{CO_2}")
+    st.caption(
+        "The **CO₂ price** slider sets $p_{CO_2}$. Each technology has its own emission "
+        "intensity $e_i$ in tCO₂/MWh, so a carbon price raises dirty plants' costs faster "
+        "than clean ones. This is what can re-order the stack."
+    )
+with m3:
+    st.markdown("**③ Demand → who sets the price**")
+    st.latex(r"p^{*} = c_m^{\mathrm{eff}}, \quad m = \min\Big\{k: \sum_{i \le k}\hat{P}_i \ge D\Big\}")
+    st.caption(
+        "The **Demand** slider sets $D$. Sort plants by $c^{\\mathrm{eff}}$, add up capacity "
+        "until you reach $D$, and the plant you stop on is the marginal plant $m$. Its cost "
+        "is the price *everyone* gets paid."
+    )
+
+with st.expander("What each symbol means"):
+    st.markdown(
+        """
+| Symbol | Meaning |
+|---|---|
+| $P_i^{\\mathrm{nom}}$ | Plant $i$'s nameplate capacity in GW, the "Capacity" column in your fleet table. |
+| $CF_i$ | Capacity factor: the fraction of nameplate actually available this hour. Set by the weather sliders for wind and solar. |
+| $\\hat{P}_i$ | Available capacity: what plant $i$ can actually offer into this hour. |
+| $c_i$ | Plant $i$'s fuel and O&M marginal cost in €/MWh, before any carbon price. |
+| $e_i$ | Emission intensity in tCO₂ per MWh of electricity. Zero for wind, solar and nuclear. |
+| $p_{CO_2}$ | The CO₂ price in €/tCO₂. |
+| $c_i^{\\mathrm{eff}}$ | Effective marginal cost: what it actually costs to run plant $i$ once carbon is priced. |
+| $D$ | System demand in GW. Treated as perfectly inelastic, a vertical line on the chart. |
+| $m$ | The marginal plant: the last and most expensive one needed to meet $D$. |
+| $p^{*}$ | The market clearing price in €/MWh, paid to every dispatched generator. |
+        """
+    )
 
 DEFAULT_FLEET = pd.DataFrame(
     [
@@ -66,7 +111,7 @@ with left:
     demand = st.slider("System demand (GW)", 0.0, 80.0, 45.0, 1.0)
 
     co2_price = st.slider(
-        "CO₂ price (€/tCO₂) — shifts fossil marginal costs up",
+        "CO₂ price (€/tCO₂): shifts fossil marginal costs up",
         0, 200, 0, 5,
         help="Roughly: lignite +0.9 t/MWh, hard coal +0.8 t/MWh, CCGT +0.35 t/MWh, "
              "OCGT +0.55 t/MWh. Nuclear, wind and solar are unaffected.",
@@ -166,12 +211,12 @@ with right:
     if clearing_price is None and demand >= total_capacity:
         st.error(
             f"⚠️ Demand ({demand:.0f} GW) exceeds total available capacity "
-            f"({total_capacity:.1f} GW) — this is **load shedding** territory. "
+            f"({total_capacity:.1f} GW). This is **load shedding** territory. "
             "In real markets the price would jump to the Value of Lost Load (VOLL), "
             "often thousands of €/MWh."
         )
     elif clearing_price is not None:
-        st.success(f"**Market clearing price: {clearing_price:.1f} €/MWh** — set by the "
+        st.success(f"**Market clearing price: {clearing_price:.1f} €/MWh**, set by the "
                     f"marginal (most expensive dispatched) plant: **{dispatched.iloc[-1]['Technology']}**.")
 
 st.divider()
@@ -187,21 +232,132 @@ if len(dispatched):
         show["Contribution margin (€/MWh)"] = (clearing_price - show["Effective marginal cost (€/MWh)"]).round(1)
     st.dataframe(show.round(2), use_container_width=True, hide_index=True)
 
+st.divider()
+st.subheader("How today's numbers were produced")
+st.caption(
+    "Every line below is computed from the sliders you set above. Move a slider and this "
+    "whole derivation recalculates, so you can watch which step your change travels through."
+)
+
+t1, t2, t3 = st.tabs([
+    "① Weather → available capacity",
+    "② CO₂ price → effective cost",
+    "③ Demand → clearing price",
+])
+
+WEATHER_CF = {"Wind": wind_cf, "Solar": solar_cf}
+
+with t1:
+    st.latex(r"\hat{P}_i = P_i^{\mathrm{nom}} \times CF_i")
+    st.markdown(f"With **wind at {wind_cf:.0%}** and **solar at {solar_cf:.0%}** of nameplate:")
+    any_weather = False
+    for _, r in fleet.iterrows():
+        tech = r["Technology"]
+        if tech in WEATHER_CF:
+            any_weather = True
+            st.latex(
+                rf"\hat{{P}}_{{\mathrm{{{tech}}}}} = {r['Capacity (GW)']:g} \times "
+                rf"{WEATHER_CF[tech]:.2f} = \mathbf{{{r['Available capacity (GW)']:.2f}}}\ \mathrm{{GW}}"
+            )
+    if not any_weather:
+        st.info("No Wind or Solar rows in your fleet, so the weather sliders have nothing to act on.")
+    st.markdown(
+        f"Everything else keeps its full nameplate capacity. Total capacity offered into "
+        f"this hour: **{total_capacity:.2f} GW**."
+    )
+    if wind_cf < 0.2 or solar_cf < 0.2:
+        st.info(
+            "You have set a low-renewables hour. This is the *Dunkelflaute* case: little wind, "
+            "little sun, and the whole stack shifts left so expensive plants have to run."
+        )
+
+with t2:
+    st.latex(r"c_i^{\mathrm{eff}} = c_i + e_i \times p_{CO_2}")
+    if co2_price == 0:
+        st.markdown(
+            "The CO₂ price is currently **0 €/t**, so this step changes nothing: every plant's "
+            "effective cost equals its fuel and O&M cost. Raise the slider to see the stack "
+            "re-order."
+        )
+    else:
+        st.markdown(f"With the CO₂ price at **{co2_price} €/t**:")
+    for _, r in fleet.iterrows():
+        tech = r["Technology"]
+        e = EMISSION_FACTORS.get(tech, 0.0)
+        if e > 0:
+            st.latex(
+                rf"c^{{\mathrm{{eff}}}}_{{\mathrm{{{tech}}}}} = {r['Marginal cost (€/MWh)']:g} + "
+                rf"{e:g} \times {co2_price:g} = \mathbf{{{r['Effective marginal cost (€/MWh)']:.1f}}}"
+                rf"\ \mathrm{{€/MWh}}"
+            )
+    st.caption(
+        "Wind, solar and nuclear have $e_i = 0$, so a carbon price never moves them. That "
+        "asymmetry is the entire point of carbon pricing."
+    )
+    st.markdown("**Switching point.** Two plants swap places in the merit order when their "
+                "effective costs are equal, which happens at the CO₂ price:")
+    st.latex(r"p_{CO_2}^{\mathrm{switch}} = \frac{c_1 - c_2}{e_2 - e_1}")
+    st.caption(
+        "For the default lignite (25 €/MWh, 0.90 t/MWh) and gas CCGT (65 €/MWh, 0.35 t/MWh): "
+        "$(65-25)/(0.90-0.35) \\approx 73$ €/t. Above roughly that price, gas becomes cheaper "
+        "to run than lignite. Drag the CO₂ slider past it and watch the two blocks swap."
+    )
+
+with t3:
+    st.latex(r"p^{*} = c_m^{\mathrm{eff}}, \quad m = \min\Big\{k: \sum_{i \le k}\hat{P}_i \ge D\Big\}")
+    st.markdown(
+        f"Sorted cheapest first, capacity is added up until it reaches demand of "
+        f"**{demand:.0f} GW**:"
+    )
+    ladder = fleet[["Technology", "Effective marginal cost (€/MWh)",
+                    "Available capacity (GW)", "Cumulative capacity (GW)"]].copy()
+    ladder["Status"] = [
+        "MARGINAL, sets the price" if (row["Start (GW)"] < demand <= row["Cumulative capacity (GW)"])
+        else ("running (infra-marginal)" if row["Cumulative capacity (GW)"] <= demand
+              else "not needed this hour")
+        for _, row in fleet.iterrows()
+    ]
+    st.dataframe(ladder.round(2), use_container_width=True, hide_index=True)
+
+    if clearing_price is not None and len(dispatched):
+        mu = dispatched.iloc[-1]
+        st.latex(
+            rf"\sum \hat{{P}} \ \text{{reaches}}\ {demand:.0f}\ \mathrm{{GW}}\ \text{{inside}}\ "
+            rf"\mathbf{{{mu['Technology']}}} \;\Rightarrow\; p^{{*}} = "
+            rf"\mathbf{{{clearing_price:.1f}}}\ \mathrm{{€/MWh}}"
+        )
+        st.markdown("Each running plant then earns a **contribution margin** of $p^{*} - c_i^{\\mathrm{eff}}$:")
+        for _, r in dispatched.iterrows():
+            cm = clearing_price - r["Effective marginal cost (€/MWh)"]
+            st.latex(
+                rf"\text{{{r['Technology']}}}:\quad {clearing_price:.1f} - "
+                rf"{r['Effective marginal cost (€/MWh)']:.1f} = \mathbf{{{cm:.1f}}}\ \mathrm{{€/MWh}}"
+            )
+        st.caption(
+            "The marginal plant always earns exactly zero margin. That is what makes it "
+            "marginal: it is indifferent between running and not."
+        )
+    else:
+        st.warning(
+            f"Demand of {demand:.0f} GW is not met by the {total_capacity:.2f} GW available, "
+            "so no plant is marginal. There is no market price in this state, only rationing."
+        )
+
 with st.expander("💡 What should I notice? (click to reveal hints)"):
     st.markdown(
         """
 - **Drag wind/solar availability to 0, then back to 1.** Notice the whole supply stack
-  shifts right and the clearing price falls — this is the **merit order effect**.
+  shifts right and the clearing price falls: this is the **merit order effect**.
   Zero-marginal-cost renewables push expensive plants out of the market.
 - **Raise the CO₂ price.** Lignite and coal move right (get more expensive) faster than
   gas, because they emit more CO₂ per MWh. At a high enough CO₂ price, gas can overtake
   coal in the merit order (`ee-4-electricity_markets`, "What CO₂ price to switch gas and
-  lignite?" — try to find that crossover yourself!).
+  lignite?": try to find that crossover yourself!).
 - **Push demand right up near total capacity.** Watch what happens to the price as you
-  approach the last, most expensive plant (a peaker) — small increases in demand cause
+  approach the last, most expensive plant (a peaker): small increases in demand cause
   large price increases. This is why electricity prices can spike so violently.
 - Every dispatched generator is paid the **same clearing price**, regardless of its own
-  cost — the difference between the price and its marginal cost is its **contribution
+  cost. The difference between the price and its marginal cost is its **contribution
   margin**, which it uses to pay off its fixed costs.
         """
     )

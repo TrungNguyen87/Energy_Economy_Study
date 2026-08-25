@@ -17,11 +17,11 @@ import streamlit as st
 TOPIC_STUDY_MAP: dict[str, tuple[int, str | None, str, str]] = {
     "Introduction": (
         0, None, "Course overview",
-        "No dedicated simulator — this is scene-setting: what electricity markets are and why they're designed the way they are.",
+        "No dedicated simulator: this is scene-setting: what electricity markets are and why they're designed the way they are.",
     ),
     "Microeconomics": (
         1, "pages/2_Market_Clearing_Calculator.py", "Market Clearing Calculator",
-        "Start here — supply/demand curves, surplus, and tax/subsidy incidence underpin almost everything else in the course.",
+        "Start here: supply/demand curves, surplus, and tax/subsidy incidence underpin almost everything else in the course.",
     ),
     "Electricity Markets": (
         2, "pages/1_Merit_Order_Simulator.py", "Merit Order Simulator",
@@ -29,11 +29,11 @@ TOPIC_STUDY_MAP: dict[str, tuple[int, str | None, str, str]] = {
     ),
     "Energy Trading": (
         3, "pages/6_Power_Trader_Game.py", "Power Trader Game",
-        "Bidding strategy in a uniform-price auction — play it under pressure to make the theory stick.",
+        "Bidding strategy in a uniform-price auction: play it under pressure to make the theory stick.",
     ),
     "Financial Management": (
         4, "pages/3_LCOE_and_Investment.py", "LCOE & Investment Calculator",
-        "Present value, annuities, NPV — the toolkit behind every investment decision in the course.",
+        "Present value, annuities, NPV: the toolkit behind every investment decision in the course.",
     ),
     "Investment": (
         4, "pages/3_LCOE_and_Investment.py", "LCOE & Investment Calculator",
@@ -49,11 +49,11 @@ TOPIC_STUDY_MAP: dict[str, tuple[int, str | None, str, str]] = {
     ),
     "Resource Management": (
         7, "pages/8_Practice_Problems.py", "Practice Problems (#5, Hotelling's Rule)",
-        "Exhaustible-resource pricing over time — why scarcity rent grows at the discount rate.",
+        "Exhaustible-resource pricing over time: why scarcity rent grows at the discount rate.",
     ),
     "Gas Markets": (
         8, None, "Course notes on Gas Markets",
-        "No dedicated simulator yet — review the lecture slides on gas market structure and pricing.",
+        "No dedicated simulator yet: review the lecture slides on gas market structure and pricing.",
     ),
     "Carbon Markets": (
         9, "pages/1_Merit_Order_Simulator.py", "Merit Order Simulator (CO₂ price slider)",
@@ -61,11 +61,11 @@ TOPIC_STUDY_MAP: dict[str, tuple[int, str | None, str, str]] = {
     ),
     "Energy Balances": (
         10, None, "Course notes on Energy Balances",
-        "No dedicated simulator yet — review the lecture slides on primary/final energy accounting.",
+        "No dedicated simulator yet: review the lecture slides on primary/final energy accounting.",
     ),
     "The Future": (
         11, None, "Course notes / class discussion",
-        "Forward-looking topics without a fixed formula — review lecture slides and discussion notes.",
+        "Forward-looking topics without a fixed formula: review lecture slides and discussion notes.",
     ),
 }
 
@@ -85,7 +85,7 @@ def equation(latex: str, symbols: dict[str, str] | None = None, key: str | None 
             with col:
                 for sym, desc in chunk:
                     label = ", ".join(f"${part.strip()}$" for part in sym.split(","))
-                    st.markdown(f"&nbsp;&nbsp;**{label}** — {desc}", unsafe_allow_html=True)
+                    st.markdown(f"&nbsp;&nbsp;**{label}**: {desc}", unsafe_allow_html=True)
 
 
 def study_plan(quiz_log: list[dict]) -> None:
@@ -105,7 +105,7 @@ def study_plan(quiz_log: list[dict]) -> None:
             miss_counts[topic] = miss_counts.get(topic, 0) + 1
 
     if not miss_counts:
-        st.success("🎉 No misses this round — nothing urgent to review. Try the **Practice "
+        st.success("🎉 No misses this round: nothing urgent to review. Try the **Practice "
                     "Problems** page to stress-test what you know, or replay with a fresh "
                     "shuffle to keep it up.")
         return
@@ -118,7 +118,7 @@ def study_plan(quiz_log: list[dict]) -> None:
     st.subheader("📚 What to study first")
     st.caption(
         "Ranked by how many of these you missed, then by the order the course builds on "
-        "itself — fix the earliest foundation first, since later topics lean on it."
+        "itself: fix the earliest foundation first, since later topics lean on it."
     )
     for rank, (topic, n_wrong) in enumerate(ranked, start=1):
         priority, page_path, page_label, why = TOPIC_STUDY_MAP.get(
@@ -126,7 +126,7 @@ def study_plan(quiz_log: list[dict]) -> None:
         )
         n_seen = seen_counts[topic]
         with st.container(border=True):
-            st.markdown(f"**{rank}. {topic}** — missed {n_wrong}/{n_seen} question(s) this round")
+            st.markdown(f"**{rank}. {topic}**: missed {n_wrong}/{n_seen} question(s) this round")
             st.caption(why)
             if page_path:
                 st.page_link(page_path, label=f"Go to {page_label} →")

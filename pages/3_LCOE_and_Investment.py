@@ -12,7 +12,7 @@ st.title("📈 LCOE & Investment Calculator")
 st.markdown(
     r"""
 Every generation investment decision boils down to comparing money spent **now** against
-money earned **over the plant's lifetime** — but a euro next year is worth less than a
+money earned **over the plant's lifetime**, but a euro next year is worth less than a
 euro today. This page implements the core formulas from Lecture 6 (Financial Management):
 """
 )
@@ -21,10 +21,10 @@ equation(
     r"PVF(r,T) = \sum_{t=1}^{T}\frac{1}{(1+r)^t} = \frac{1}{r}\left[1-\frac{1}{(1+r)^T}\right]"
     r"\qquad a(r,T) = \frac{1}{PVF(r,T)}",
     {
-        "PVF(r,T)": "Present Value Factor — how many 'euros-per-year-forever' one euro paid *today* is worth, given rate *r* over *T* years.",
+        "PVF(r,T)": "Present Value Factor: how many 'euros-per-year-forever' one euro paid *today* is worth, given rate *r* over *T* years.",
         "r": "discount rate / hurdle rate (your minimum acceptable return, i.e. WACC).",
         "T": "project lifetime, in years.",
-        "a(r,T)": "annuity factor — the inverse of PVF; turns a one-off lump sum into an equivalent constant yearly payment.",
+        "a(r,T)": "annuity factor: the inverse of PVF; turns a one-off lump sum into an equivalent constant yearly payment.",
     },
 )
 
@@ -38,8 +38,8 @@ equation(
         "B": "yearly fixed O&M cost, in €/a.",
         "Q": "yearly energy production, in MWh/a.",
         "o": "variable cost per unit of output, in €/MWh.",
-        "NPV": "Net Present Value — total profit today, in €. Positive = worth building.",
-        "LCOE": "Levelised Cost Of Electricity — the break-even price, in €/MWh.",
+        "NPV": "Net Present Value: total profit today, in €. Positive = worth building.",
+        "LCOE": "Levelised Cost Of Electricity: the break-even price, in €/MWh.",
     },
 )
 
@@ -77,37 +77,16 @@ annualised_investment = I0 * annuity_factor
 
 st.divider()
 m1, m2, m3, m4 = st.columns(4)
-m1.metric("Annual production Q", f"{Q:,.0f} MWh/a")
-m2.metric("LCOE", f"{LCOE:,.1f} €/MWh")
-m3.metric("NPV", f"{NPV:,.0f} €", delta="Worthwhile ✅" if NPV > 0 else "Not worthwhile ❌")
-m4.metric("Annuity of I₀", f"{annualised_investment:,.0f} €/a")
+m1.metric("Annual production Q", f"{Q:.0f} MWh/a")
+m2.metric("LCOE", f"{LCOE:.1f} €/MWh")
+m3.metric("NPV", f"{NPV:.0f} €", delta="Worthwhile ✅" if NPV > 0 else "Not worthwhile ❌")
+m4.metric("Annuity of I₀", f"{annualised_investment:.0f} €/a")
 
 st.caption(
     f"Present Value Factor PVF({hurdle_rate*100:.2f}%, {lifetime}a) = {PVF:.2f}   |   "
     f"Annuity factor a(r,T) = {annuity_factor:.4f}   |   "
-    f"Cashflow before capex, per year = {annual_cf:,.0f} €/a"
+    f"Cashflow before capex, per year = {annual_cf:.0f} €/a"
 )
-
-with st.expander("🔢 See your numbers plugged into the formula (updates live)"):
-    st.markdown("With **your current inputs**, the LCOE formula becomes:")
-    st.latex(
-        rf"LCOE = \frac{{1}}{{{Q:,.0f}}}\Big({I0:,.0f}\times {annuity_factor:.4f} + {B:,.0f}\Big)"
-        rf" + {marginal_cost:.1f} = {LCOE:,.1f}\ \text{{€/MWh}}"
-    )
-    st.markdown("...and NPV becomes:")
-    st.latex(
-        rf"NPV = -{I0:,.0f} + ({U_per_a:,.0f} - {V_per_a:,.0f} - {B:,.0f})\times {PVF:.2f}"
-        rf" = {NPV:,.0f}\ €"
-    )
-    st.markdown(
-        "**Try it:** drag *full load hours* down — watch `Q` in the denominator shrink and "
-        "LCOE shoot up (the same fixed costs now get spread over less energy). Then drag the "
-        "*hurdle rate* up — `PVF` shrinks, so the annuity factor `a(r,T) = 1/PVF` grows, which "
-        "makes the annualised investment `I₀·a(r,T)` bigger and pushes LCOE up too. Both a "
-        "low capacity factor and a high required return punish low-FLH technologies (like "
-        "solar) more than high-FLH ones (like nuclear or CCGT) — that's why capital-light, "
-        "high-FLH plants are more forgiving of a jumpy discount rate."
-    )
 
 # --- IRR via bisection ---
 def npv_at_rate(r):
@@ -131,11 +110,117 @@ if f_lo * f_hi < 0:
 
 st.subheader("Internal Rate of Return (IRR)")
 if irr is not None:
-    st.write(f"The IRR — the hurdle rate at which NPV = 0 — is **{irr*100:.2f}%**. "
+    st.write(f"The IRR, the hurdle rate at which NPV = 0, is **{irr*100:.2f}%**. "
              f"{'Since this is above your hurdle rate, the project clears the bar.' if irr > hurdle_rate else 'Since this is below your hurdle rate, the project does not clear the bar.'}")
 else:
     st.write("No IRR found in the searched range (cash flows may never be positive, or are always positive).")
 
+st.divider()
+st.subheader("Step-by-step solution")
+st.caption(
+    "The five steps every investment appraisal goes through, with your inputs substituted "
+    "at every line. Change any input above and the whole derivation redoes itself."
+)
+
+st.markdown("##### Step 1. Turn the per-kW inputs into whole-project quantities")
+st.caption(
+    "The inputs are quoted per kW because that is how technology costs are published. "
+    "The formulas need project totals, so scale everything by the capacity first."
+)
+st.latex(rf"I_0 = {capex_per_kw:.0f}\ €/kW \times {capacity_kw:.0f}\ kW = \mathbf{{{I0:.0f}}}\ €")
+st.latex(rf"B = {fom_per_kw:.0f}\ €/kW/a \times {capacity_kw:.0f}\ kW = \mathbf{{{B:.0f}}}\ €/a")
+st.latex(
+    rf"Q = \frac{{{flh:.0f}\ h/a \times {capacity_kw:.0f}\ kW}}{{1000}} "
+    rf"= \mathbf{{{Q:.0f}}}\ MWh/a"
+)
+st.latex(rf"U = {market_price:.1f}\ €/MWh \times {Q:.0f}\ MWh/a = \mathbf{{{U_per_a:.0f}}}\ €/a")
+st.latex(rf"V = {marginal_cost:.1f}\ €/MWh \times {Q:.0f}\ MWh/a = \mathbf{{{V_per_a:.0f}}}\ €/a")
+
+st.markdown("##### Step 2. Work out what a stream of future euros is worth today")
+if hurdle_rate > 0:
+    st.latex(
+        rf"PVF(r,T) = \frac{{1 - (1+r)^{{-T}}}}{{r}} = "
+        rf"\frac{{1 - (1 + {hurdle_rate:.4f})^{{-{lifetime}}}}}{{{hurdle_rate:.4f}}} "
+        rf"= \mathbf{{{PVF:.3f}}}"
+    )
+else:
+    st.latex(rf"PVF(0,T) = T = \mathbf{{{PVF:.3f}}} \quad\text{{(at a zero discount rate, a euro "
+             rf"in year {lifetime} is worth a euro today)}}")
+st.latex(rf"a(r,T) = \frac{{1}}{{PVF}} = \frac{{1}}{{{PVF:.3f}}} = \mathbf{{{annuity_factor:.4f}}}")
+st.caption(
+    f"Read PVF as: one euro received every year for {lifetime} years is worth {PVF:.2f} euros "
+    f"today at a {hurdle_rate*100:.2f}% discount rate. The annuity factor runs the other way, "
+    f"spreading the upfront {I0:.0f} € into an equivalent yearly charge."
+)
+
+st.markdown("##### Step 3. Levelise the cost, so it can be compared to a price")
+if Q > 0:
+    st.latex(
+        rf"LCOE = \frac{{I_0 \cdot a(r,T) + B}}{{Q}} + o = "
+        rf"\frac{{{I0:.0f} \times {annuity_factor:.4f} + {B:.0f}}}{{{Q:.0f}}} + {marginal_cost:.1f}"
+    )
+    st.latex(
+        rf"= \frac{{{annualised_investment:.0f} + {B:.0f}}}{{{Q:.0f}}} + {marginal_cost:.1f} "
+        rf"= \mathbf{{{LCOE:.2f}}}\ €/MWh"
+    )
+    st.caption(
+        f"That {LCOE:.2f} €/MWh is the price at which this project exactly breaks even, "
+        f"including a {hurdle_rate*100:.2f}% return on the capital. Sell above it and you beat "
+        "your hurdle rate, sell below it and you do not."
+    )
+else:
+    st.warning("Full load hours are zero, so the plant produces nothing and LCOE is undefined. "
+               "You cannot levelise a cost over zero output.")
+
+st.markdown("##### Step 4. Net it all off against the upfront cost")
+st.latex(
+    rf"NPV = -I_0 + (U - V - B) \cdot PVF = -{I0:.0f} + ({U_per_a:.0f} - {V_per_a:.0f} "
+    rf"- {B:.0f}) \times {PVF:.3f}"
+)
+st.latex(rf"= -{I0:.0f} + {annual_cf:.0f} \times {PVF:.3f} = \mathbf{{{NPV:.0f}}}\ €")
+
+st.markdown("##### Step 5. Decide")
+d1, d2 = st.columns(2)
+with d1:
+    if Q > 0:
+        gap = market_price - LCOE
+        st.metric("Price versus LCOE", f"{market_price:.1f} vs {LCOE:.2f} €/MWh",
+                   f"{gap:+.2f} €/MWh margin")
+with d2:
+    if irr is not None:
+        st.metric("IRR versus hurdle rate", f"{irr*100:.2f}% vs {hurdle_rate*100:.2f}%",
+                   f"{(irr - hurdle_rate)*100:+.2f} pp")
+
+if NPV > 0:
+    st.success(
+        f"**Build it.** NPV is positive at {NPV:.0f} €, the achieved price of "
+        f"{market_price:.1f} €/MWh clears the break-even LCOE, and the return beats the "
+        "hurdle rate. These three tests always agree with each other: they are the same "
+        "inequality written three ways."
+    )
+else:
+    st.error(
+        f"**Do not build it, at these assumptions.** NPV is {NPV:.0f} €. Either the achieved "
+        "price is too low, the plant runs too few hours to spread its fixed costs, or the "
+        "required return is too high for something this capital-heavy."
+    )
+
+with st.expander("What to try next"):
+    st.markdown(
+        """
+- **Drag full load hours down.** $Q$ sits in the denominator of LCOE, so the same fixed
+  costs now spread over less energy and the break-even price climbs steeply. This is why a
+  capacity factor matters as much as a capital cost.
+- **Drag the hurdle rate up.** $PVF$ shrinks, so the annuity factor $a = 1/PVF$ grows, the
+  annualised investment grows with it, and LCOE rises. Capital-heavy, low-FLH technologies
+  such as solar are punished far harder by this than fuel-heavy ones such as gas.
+- **Reproduce the lecture's PV example.** Find the hurdle rate where NPV flips sign and
+  compare it to the IRR printed above. They are the same number, which is the definition
+  of IRR.
+        """
+    )
+
+st.divider()
 st.subheader("NPV sensitivity to the discount rate")
 rates = np.linspace(0.001, 0.20, 60)
 npvs = [npv_at_rate(r) for r in rates]
@@ -152,7 +237,7 @@ fig.update_yaxes(title="NPV (€)")
 fig.update_layout(height=380, margin=dict(t=20))
 st.plotly_chart(fig, use_container_width=True)
 
-st.caption("💡 Notice how sensitive NPV is to the discount rate — the same project can flip from "
+st.caption("💡 Notice how sensitive NPV is to the discount rate. The same project can flip from "
            "worthwhile to worthless as the hurdle rate rises, exactly as in the PV plant example "
            "from the lecture (worthwhile at 5%, not worthwhile at 8%).")
 

@@ -1,15 +1,14 @@
 """A small linear-programming economic dispatch engine.
 
 This mirrors the "transport model" that PyPSA's simple electricity market examples use:
-buses connected by *controllable* links with a capacity limit (like an NTC/HVDC line —
-no impedance, no Kirchhoff voltage law, just "up to K MW can flow this way"). It is built
+buses connected by *controllable* links with a capacity limit (like an NTC/HVDC line: no impedance, no Kirchhoff voltage law, just "up to K MW can flow this way"). It is built
 entirely on ``scipy.optimize.linprog`` (bundled with SciPy, no commercial solver, no PyPSA
 dependency) so the app stays self-contained and installable with `pip install -r
 requirements.txt` alone.
 
 The model, for every snapshot t:
     minimise      sum_i  marginal_cost_i * g_{i,t}
-    subject to    for every bus b:  (generation + storage discharge + net link inflow
+    subject to    for every bus b: (generation + storage discharge + net link inflow
                                       - storage charge) at b, snapshot t  =  load at b, t
                   0 <= g_{i,t} <= p_max_pu_{i,t} * p_nom_i        (generators)
                   -p_nom_l <= f_{l,t} <= p_nom_l                  (bidirectional links)
@@ -18,7 +17,7 @@ The model, for every snapshot t:
                   soc_{u,t} = soc_{u,t-1} + eff*charge - discharge/eff   (storage continuity)
 
 The dual (shadow price) of each bus/snapshot's power-balance equation is exactly the
-locational marginal price at that bus in that hour — the same quantity PyPSA reports as
+locational marginal price at that bus in that hour: the same quantity PyPSA reports as
 ``network.buses_t.marginal_price``.
 """
 
@@ -36,7 +35,7 @@ class Generator:
     p_nom: float
     marginal_cost: float
     p_max_pu: object = 1.0  # float, or a list/array with one entry per snapshot
-    p_min_pu: object = 0.0  # float, or a list/array — set to -1 to model a price-sensitive
+    p_min_pu: object = 0.0  # float, or a list/array, set to -1 to model a price-sensitive
     # "negative generator" load (PyPSA's trick: p_max_pu=0, p_min_pu=-1, marginal_cost =
     # willingness-to-pay -- the LP will "produce" a negative amount, i.e. consume, exactly
     # when doing so is worth at least its stated cost).
@@ -118,7 +117,7 @@ def solve(net: Network) -> dict:
     links = net.links
 
     # ---- variable layout ----
-    # order: [gen_0_t0..gen_0_tT-1, gen_1_t0.., ...] then storage charge, discharge, soc, then links
+    # order: [gen_0_t0..gen_0_tT-1, gen_1_t0.....] then storage charge, discharge, soc, then links
     idx = {}
     n_vars = 0
 

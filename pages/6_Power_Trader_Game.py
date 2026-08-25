@@ -15,9 +15,9 @@ randomly generated "rest of the market"), and you find out whether you got dispa
 what you earned.
 
 **The twist:** in a uniform-price auction, every dispatched generator is paid the *same*
-clearing price, no matter what it bid — as long as it bid low enough to be accepted. That
+clearing price, no matter what it bid, as long as it bid low enough to be accepted. That
 means there's a right answer to "what should I bid?", straight out of Lecture 5 (Energy
-Trading) and Lecture 3 (profit maximisation). Can you find it — or will you find out the
+Trading) and Lecture 3 (profit maximisation). Can you find it, or will you find out the
 hard way?
 """
 )
@@ -85,7 +85,7 @@ def clear_market(demand, offers):
 with st.sidebar:
     st.subheader("Game")
     st.write(f"Round **{min(st.session_state.round, N_ROUNDS)} / {N_ROUNDS}**")
-    st.write(f"Cumulative profit: **{st.session_state.cum_profit:,.0f} €**")
+    st.write(f"Cumulative profit: **{st.session_state.cum_profit:.0f} €**")
     if st.button("🔄 Restart game"):
         init_game()
         st.rerun()
@@ -98,8 +98,8 @@ if st.session_state.round > N_ROUNDS:
 
     total_profit = st.session_state.cum_profit
     total_benchmark = st.session_state.cum_benchmark
-    st.metric("Your total profit", f"{total_profit:,.0f} €")
-    st.metric("Benchmark: always bid your true marginal cost", f"{total_benchmark:,.0f} €")
+    st.metric("Your total profit", f"{total_profit:.0f} €")
+    st.metric("Benchmark: always bid your true marginal cost", f"{total_benchmark:.0f} €")
 
     if total_benchmark > 0:
         ratio = total_profit / total_benchmark
@@ -110,7 +110,7 @@ if st.session_state.round > N_ROUNDS:
         st.success(
             "🏆 **You matched or beat the truthful-bidding benchmark!** In a uniform-price "
             "auction, bidding your true marginal cost is a *weakly dominant strategy* for a "
-            "price-taker — you can't systematically do better, but you found bids that did "
+            "price-taker: you can't systematically do better, but you found bids that did "
             "just as well. Nicely played."
         )
     elif ratio > 0.85:
@@ -118,7 +118,7 @@ if st.session_state.round > N_ROUNDS:
                 "your true cost sometimes.")
     else:
         st.warning("📉 **Room to improve.** You bid too far from your true marginal cost too "
-                   "often — either missing dispatch you wanted, or running at a loss.")
+                   "often: either missing dispatch you wanted, or running at a loss.")
 
     st.markdown(
         """
@@ -130,10 +130,10 @@ cost**:
 - Bid *above* cost and you risk missing dispatch on rounds where the price would have
   covered your costs and then some.
 - Bid *at* cost and you're dispatched exactly when it's profitable to be, and never when
-  it isn't — the market clearing price does the rest.
+  it isn't. The market clearing price does the rest.
 
 This is exactly why real generators in day-ahead markets (EPEX Spot, etc.) are advised to
-bid close to marginal cost — see Lecture 5 on **futures and hedging**, where we showed
+bid close to marginal cost: see Lecture 5 on **futures and hedging**, where we showed
 formally that a future contract "does not distort real-time incentives" for exactly this
 reason.
         """
@@ -222,8 +222,8 @@ else:
     m3.metric("Wind dispatched", f"{r['wind_disp']:.0f} MW",
               "✅ Dispatched" if r["wind_disp"] > 0 else "❌ Not dispatched")
 
-    st.metric("Your profit this round", f"{r['profit']:,.0f} €",
-              delta=f"{r['profit'] - r['profit_bm']:,.0f} € vs. truthful-bid benchmark")
+    st.metric("Your profit this round", f"{r['profit']:.0f} €",
+              delta=f"{r['profit'] - r['profit_bm']:.0f} € vs. truthful-bid benchmark")
 
     if r["ccgt_bid"] > r["price"] >= 0 and r["ccgt_disp"] == 0 and rd["ccgt_true_cost"] < r["price"]:
         st.warning("Your CCGT bid too high and missed dispatch, even though the clearing "

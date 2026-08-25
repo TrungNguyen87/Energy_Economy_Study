@@ -12,7 +12,7 @@ st.title("🧮 Two Generators Behind a Transmission Line")
 
 st.markdown(
     """
-This page reproduces — and lets you play with — the course's programming exercise
+This page reproduces, and lets you play with, the course's programming exercise
 **`em_course-Exercises_2.ipynb`** ("Two generators behind a transmission line"). The
 original notebook builds this exact model in **Pyomo** and solves it with the **GLPK**
 solver; we re-ran that original code to get authoritative numbers (see the box below), and
@@ -26,9 +26,9 @@ st.markdown(
     r"""
 Two generators sit "behind" a single shared transmission line into a market that pays a
 **fixed price** $\pi$ for every MWh delivered (think of it as a small price-taking exporter
-selling into a much bigger, liquid market — its own output can't move the price). Both
+selling into a much bigger, liquid market: its own output can't move the price). Both
 generators want to produce as much as they can, because $\pi$ is comfortably above both of
-their costs — but they're capped both by their own capacity **and** by how much can
+their costs, but they're capped both by their own capacity **and** by how much can
 physically get down the shared line.
 """
 )
@@ -37,18 +37,18 @@ equation(
     r"\max_{q_1,\, q_2} \ \ \pi\,(q_1+q_2) - c_1 q_1 - c_2 q_2 \quad \text{s.t.} \quad "
     r"0 \le q_1 \le \bar q_1,\ \ 0 \le q_2 \le \bar q_2,\ \ q_1+q_2 \le K",
     {
-        r"q_1, q_2": "MW dispatched by generator 1 and generator 2 — what we're solving for.",
+        r"q_1, q_2": "MW dispatched by generator 1 and generator 2. What we're solving for.",
         r"\pi": "the fixed market price both generators are paid per MWh delivered.",
         r"c_1, c_2": "each generator's marginal cost (€/MWh).",
         r"\bar q_1, \bar q_2": "each generator's own capacity limit (MW).",
-        "K": "the shared transmission line's capacity (MW) — both generators must share it.",
+        "K": "the shared transmission line's capacity (MW): both generators must share it.",
     },
 )
 
 st.markdown(
     "This is a **linear program (LP)**, and its solution comes with more than just the "
     "optimal $q_1, q_2$: every constraint also has a **shadow price** (the LP's *dual* "
-    "value) — how much the objective would improve if you relaxed that one constraint by "
+    "value): how much the objective would improve if you relaxed that one constraint by "
     "one MW, holding everything else fixed. That's the real point of the exercise: shadow "
     "prices are exactly how a network operator would price scarce transmission capacity."
 )
@@ -90,36 +90,36 @@ st.divider()
 st.subheader("2. Optimal dispatch")
 
 m1, m2, m3, m4 = st.columns(4)
-m1.metric("q₁* (Generator 1)", f"{q1_opt:,.0f} MW",
+m1.metric("q₁* (Generator 1)", f"{q1_opt:.0f} MW",
            "at capacity ✅" if abs(q1_opt - q1_cap) < 1e-6 else None)
-m2.metric("q₂* (Generator 2)", f"{q2_opt:,.0f} MW",
+m2.metric("q₂* (Generator 2)", f"{q2_opt:.0f} MW",
            "at capacity ✅" if abs(q2_opt - q2_cap) < 1e-6 else None)
-m3.metric("Line utilisation", f"{q1_opt + q2_opt:,.0f} / {K:,.0f} MW",
+m3.metric("Line utilisation", f"{q1_opt + q2_opt:.0f} / {K:.0f} MW",
            "line binding 🔒" if abs(q1_opt + q2_opt - K) < 1e-6 else "line has spare capacity")
-m4.metric("Total profit", f"€{profit:,.0f}")
+m4.metric("Total profit", f"€{profit:.0f}")
 
 fig = go.Figure()
 fig.add_trace(go.Bar(
     x=["Generator 1", "Generator 2"], y=[q1_opt, q2_opt],
     marker_color=["#2563eb", "#0e7c86"], name="Dispatched",
-    text=[f"{q1_opt:,.0f} MW", f"{q2_opt:,.0f} MW"], textposition="outside",
+    text=[f"{q1_opt:.0f} MW", f"{q2_opt:.0f} MW"], textposition="outside",
 ))
 fig.add_trace(go.Bar(
     x=["Generator 1", "Generator 2"], y=[q1_cap - q1_opt, q2_cap - q2_opt],
     marker_color="#e2e8f0", name="Unused capacity",
 ))
 fig.add_hline(y=K, line=dict(color="#dc2626", dash="dot"),
-              annotation_text=f"Line capacity K = {K:,.0f} MW", annotation_position="top left")
+              annotation_text=f"Line capacity K = {K:.0f} MW", annotation_position="top left")
 fig.update_layout(barmode="stack", height=340, margin=dict(t=40),
                    yaxis_title="MW", legend=dict(orientation="h", y=1.15))
 st.plotly_chart(fig, use_container_width=True)
 
 st.divider()
-st.subheader("3. Shadow prices — what the notebook is really about")
+st.subheader("3. Shadow prices: what the notebook is really about")
 
 st.markdown(
     "Each constraint's shadow price tells you **how much one more MW of that specific "
-    "thing would be worth**, if you could relax it — holding the market price π and every "
+    "thing would be worth**, if you could relax it: holding the market price π and every "
     "other constraint fixed."
 )
 
@@ -139,13 +139,13 @@ st.dataframe(shadow_df.style.format({"Shadow price (€/MWh)": "{:.2f}"}),
 
 st.markdown(
     f"""
-A **slack** constraint (room to spare) always has a shadow price of **zero** — relaxing
+A **slack** constraint (room to spare) always has a shadow price of **zero**: relaxing
 something that isn't even limiting you yet is worth nothing. Only **binding** constraints
 (at their limit) can have a positive shadow price, and even then only if relaxing them
 would actually let you make more profit.
 
 With the numbers above, once the line is binding, the *marginal* generator behind it is
-whichever one still has spare capacity — one more MW of line capacity lets you dispatch one
+whichever one still has spare capacity: one more MW of line capacity lets you dispatch one
 more MW **from that generator**, worth its markup over cost: **π − c** for whichever
 generator would take the next MW. That's exactly the shadow price you see for the
 transmission constraint.
@@ -156,7 +156,7 @@ with st.expander("💡 Verified against the notebook's original Pyomo + GLPK cod
     st.markdown(
         """
 Running `em_course-Exercises_2.ipynb`'s exact code (Pyomo model, GLPK solver) with the
-notebook's original numbers — π = 23, c₁ = 5, c₂ = 10, q̄₁ = 300, q̄₂ = 900, K = 1000 —
+notebook's original numbers (π = 23, c₁ = 5, c₂ = 10, q̄₁ = 300, q̄₂ = 900, K = 1000)
 gives:
 
 | Quantity | Value |
@@ -166,22 +166,21 @@ gives:
 | Total profit | €14,500 |
 | Shadow price, transmission constraint | **€13/MWh** |
 | Shadow price, generator 1's capacity | **€5/MWh** |
-| Shadow price, generator 2's capacity | €0/MWh (slack — 700 < 900) |
+| Shadow price, generator 2's capacity | €0/MWh (slack: 700 < 900) |
 
-Reset the sliders above to these defaults and you should see exactly the same numbers —
-that's the same LP, solved by a different solver (HiGHS instead of GLPK), which is exactly
+Reset the sliders above to these defaults and you should see exactly the same numbers: that's the same LP, solved by a different solver (HiGHS instead of GLPK), which is exactly
 the point: **the optimal solution and its shadow prices don't depend on which solver you
 use**, only on the model.
 
 **Why is generator 1's capacity worth €5/MWh?** Generator 1 is cheaper (cost 5 vs. 10), so
 it gets dispatched first. If you could relax its cap by 1 MW, you'd produce 1 more MW at
-generator 1 (profit π−5=18) — but since the line is *also* full, you'd have to produce 1
+generator 1 (profit π−5=18), but since the line is *also* full, you'd have to produce 1
 MW *less* at generator 2 to stay within K (losing π−10=13). Net gain: 18−13 = **5**. That's
 the shadow price of "generator 1 gets one more MW of nameplate capacity," *given* that the
 line is already the binding constraint.
 
 **Why is the line worth €13/MWh?** One more MW of line capacity lets you dispatch one more
-MW from whichever generator is still under its own cap and would take the next unit — here
+MW from whichever generator is still under its own cap and would take the next unit: here
 that's generator 2, worth π−10 = **13**.
         """
     )
@@ -193,12 +192,12 @@ This tiny two-generator model is a miniature version of ideas you've already met
 elsewhere in this lab:
 
 - The **Merit Order Simulator**'s clearing price is the shadow price of the system-wide
-  "generation = demand" balance constraint — exactly the same LP-duality idea, just with
+  "generation = demand" balance constraint: exactly the same LP-duality idea, just with
   one shared constraint instead of three.
 - The **Congestion Sandbox**'s congestion rent is the shadow price of a transmission line
   constraint, in a two-node market-clearing model instead of a fixed-price export model.
 - The **Multi-Zone Market Simulator** (next page) generalises this exact mechanism to a
-  full multi-bus, multi-period optimisation — its nodal prices are, again, just shadow
+  full multi-bus, multi-period optimisation: its nodal prices are, again, just shadow
   prices of each bus's power-balance constraint, read straight out of the solver.
         """
     )

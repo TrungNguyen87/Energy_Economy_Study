@@ -17,8 +17,8 @@ st.markdown(
 equation(
     r"\eta_{p,Q} = \frac{\%\text{ change in quantity}}{\%\text{ change in price}} = \frac{dQ}{dp}\cdot\frac{p}{Q}",
     {
-        "η (eta)": "the elasticity itself — a unit-free number. |η| < 1 = inelastic, |η| > 1 = elastic, |η| = 1 = unit-elastic.",
-        "dQ/dp": "the slope of the demand curve, flipped (how quantity reacts to a tiny price change) — equals −1/b for our linear curve.",
+        "η (eta)": "the elasticity itself: a unit-free number. |η| < 1 = inelastic, |η| > 1 = elastic, |η| = 1 = unit-elastic.",
+        "dQ/dp": "the slope of the demand curve, flipped (how quantity reacts to a tiny price change): equals −1/b for our linear curve.",
         "p, Q": "the price and quantity at the specific point on the curve you're inspecting (elasticity is different at every point on a straight line!).",
     },
 )
@@ -26,7 +26,7 @@ equation(
 st.markdown(
     """
 For electricity, demand is usually **inelastic**: consumers don't see real-time prices,
-have few substitutes, and can't easily change their habits — so a big price rise only
+have few substitutes, and can't easily change their habits, so a big price rise only
 produces a small drop in consumption. Play with the slider below to see how a linear
 demand curve's elasticity changes *along the curve*, and what that means for a supplier
 trying to maximise revenue.
@@ -51,11 +51,11 @@ with c1:
         f"η = (p/Q)·(dQ/dp) = ({p_point:.2f}/{Q_point:.2f}) × (−1/{b:g}) = **{elasticity:.2f}**"
     )
     if elasticity <= -1:
-        verdict = "**Elastic** — raising price here would *reduce* total revenue."
+        verdict = "**Elastic**: raising price here would *reduce* total revenue."
     elif -1 < elasticity < 0:
-        verdict = "**Inelastic** — raising price here would *increase* total revenue."
+        verdict = "**Inelastic**: raising price here would *increase* total revenue."
     else:
-        verdict = "—"
+        verdict = "Elasticity is undefined at this point."
     st.info(verdict)
 
 Qs = np.linspace(0.01, a / b - 0.01, 300)
@@ -83,7 +83,7 @@ with c2:
     fig2.add_vline(x=Q_point, line=dict(color="#dc2626", dash="dot"))
     fig2.update_xaxes(title="Quantity Q")
     fig2.update_yaxes(title="Revenue (€)")
-    fig2.update_layout(height=280, margin=dict(t=20), title="Revenue — maximised exactly where η = −1")
+    fig2.update_layout(height=280, margin=dict(t=20), title="Revenue: maximised exactly where η = −1")
     st.plotly_chart(fig2, use_container_width=True)
 
 st.divider()
@@ -95,9 +95,9 @@ At the current price of **0.20 €/kWh**:
 
 - Consumption: $Q_D(0.2) = 625 - 625\cdot 0.2 = 500$ kWh, monthly bill = 0.2 × 500 = **100 €**
 - Elasticity: $\eta = -625 \cdot \frac{0.2}{500} = -0.25$ → clearly **inelastic**
-- If the price **doubles to 0.40 €/kWh**: $Q_D(0.4) = 375$ kWh, and $\eta = -0.67$ — still
+- If the price **doubles to 0.40 €/kWh**: $Q_D(0.4) = 375$ kWh, and $\eta = -0.67$: still
   inelastic, but getting closer to elastic (consumers do respond a bit more at higher prices)
-- Demand becomes **isoelastic** ($\eta = -1$) at $p = 0.50$ €/kWh, $Q = 312.5$ kWh — this is
+- Demand becomes **isoelastic** ($\eta = -1$) at $p = 0.50$ €/kWh, $Q = 312.5$ kWh: this is
   where a revenue-maximising monopolist would want to price, if it could.
 
 Try reproducing this: set $a = 1$ (since $Q_D(p)=625-625p \Rightarrow p = 1 - Q/625$), i.e.
@@ -112,10 +112,10 @@ with st.expander("💡 Why does this matter for energy policy?"):
   tight, the market has to raise the price a lot before demand actually falls enough to
   balance the system.
 - **It's also the economic case for demand response and smart tariffs.** Time-of-use and
-  dynamic pricing are attempts to make demand *more* elastic — giving consumers a reason
-  and a way to shift consumption — which reduces the need for expensive peaking capacity.
+  dynamic pricing are attempts to make demand *more* elastic, giving consumers a reason
+  and a way to shift consumption, which reduces the need for expensive peaking capacity.
 - **Long-run elasticity is usually higher than short-run.** Over years, consumers can
-  switch heating systems, buy an EV, or insulate their home — responses that aren't
+  switch heating systems, buy an EV, or insulate their home: responses that aren't
   available to them tomorrow morning.
         """
     )

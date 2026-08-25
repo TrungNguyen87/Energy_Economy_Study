@@ -13,16 +13,14 @@ st.title("🌍 Multi-Zone Market Simulator")
 st.markdown(
     """
 This page reproduces the six worked examples from PyPSA's
-["Simple Electricity Market Examples"](https://docs.pypsa.org/stable/examples/simple-electricity-market-examples/)
-— a small, well-known teaching model of the Southern African power pool (South Africa,
-Mozambique, Eswatini) — with more explanation and more visualization than the original
+["Simple Electricity Market Examples"](https://docs.pypsa.org/stable/examples/simple-electricity-market-examples/): a small, well-known teaching model of the Southern African power pool (South Africa,
+Mozambique, Eswatini): with more explanation and more visualization than the original
 notebook, and with every number editable so you can see *why* each result happens, not
 just *that* it happens.
 
 We don't depend on the PyPSA package itself (or a commercial solver like Gurobi): every
-example below is solved live with a small linear program built on `scipy.optimize.linprog`
-— the same "transport model" PyPSA uses for these examples (buses connected by
-capacity-limited links, no impedance) — so the app stays lightweight and installable with
+example below is solved live with a small linear program built on `scipy.optimize.linprog`, the same "transport model" PyPSA uses for these examples (buses connected by
+capacity-limited links, no impedance), so the app stays lightweight and installable with
 `pip install -r requirements.txt` alone. We validated it by reproducing every number from
 the PyPSA docs exactly before writing this page.
 """
@@ -32,13 +30,13 @@ equation(
     r"\min \sum_{i,t} \text{cost}_i \cdot g_{i,t} \quad \text{s.t.} \quad "
     r"\sum(\text{generation} + \text{net imports}) = \text{load} \ \ \text{at every bus, every hour}",
     {
-        "g_{i,t}": "output of generator $i$ in hour $t$ — what the solver chooses.",
-        r"\text{cost}_i": "generator $i$'s marginal cost (€/MWh) — this is what's minimised.",
+        "g_{i,t}": "output of generator $i$ in hour $t$. What the solver chooses.",
+        r"\text{cost}_i": "generator $i$'s marginal cost (€/MWh): this is what's minimised.",
     },
 )
 st.caption(
-    "Every bus's power-balance equation is an equality constraint. Its **shadow price** — "
-    "exactly the mechanism from the previous page — is the **nodal (locational marginal) "
+    "Every bus's power-balance equation is an equality constraint. Its **shadow price**: "
+    "exactly the mechanism from the previous page: is the **nodal (locational marginal) "
     "price** at that bus. That single idea explains every result on this page."
 )
 
@@ -95,7 +93,7 @@ def dispatch_chart(gens_t, avail=None, title="Dispatch"):
 def price_metrics(price_row):
     cols = st.columns(len(price_row))
     for col, (bus, p) in zip(cols, price_row.items()):
-        col.metric(f"Price @ {bus}", f"€{p:,.1f}/MWh")
+        col.metric(f"Price @ {bus}", f"€{p:.1f}/MWh")
 
 
 def network_diagram(positions, links_info, prices):
@@ -116,7 +114,7 @@ def network_diagram(positions, links_info, prices):
                                   showlegend=False, hoverinfo="skip"))
         mx, my = (x0 + x1) / 2, (y0 + y1) / 2
         arrow = "→" if flow >= 0 else "←"
-        fig.add_annotation(x=mx, y=my + 0.12, text=f"{arrow} {abs(flow):,.0f} MW (cap {p_nom:,.0f})",
+        fig.add_annotation(x=mx, y=my + 0.12, text=f"{arrow} {abs(flow):.0f} MW (cap {p_nom:.0f})",
                             showarrow=False, font=dict(size=11, color="#334155"))
     fig.update_xaxes(visible=False, range=[-1.6, 1.6])
     fig.update_yaxes(visible=False, range=[-1.1, 1.1])
@@ -128,9 +126,9 @@ st.subheader("Choose an example")
 example = st.radio(
     "Pick one of the six PyPSA examples to explore:",
     [
-        "1 · Single zone — merit order",
-        "2 · Two zones + one link — price separation",
-        "3 · Three zones, mesh network — market splitting",
+        "1 · Single zone: merit order",
+        "2 · Two zones + one link: price separation",
+        "3 · Three zones, mesh network: market splitting",
         "4 · Single zone + price-sensitive industrial load",
         "5 · Single zone, variable wind (4-hour horizon)",
         "6 · Single zone, wind + storage (4-hour horizon)",
@@ -147,7 +145,7 @@ if example.startswith("1"):
 ### Merit order, one bus, one hour
 
 The simplest possible case: one market, four generators, one snapshot in time. The solver
-just has to pick which plants run — and it will always pick the **cheapest ones first**
+just has to pick which plants run, and it will always pick the **cheapest ones first**
 until demand is covered. This is the same merit-order logic as the **Merit Order
 Simulator** page, but now solved as an honest optimisation rather than a hand-rolled
 staircase.
@@ -165,7 +163,7 @@ staircase.
     r = solve(net)
 
     if r["status"] != "optimal":
-        st.error(f"Infeasible: {r['status']} — demand exceeds total available capacity.")
+        st.error(f"Infeasible: {r['status']}. Demand exceeds total available capacity.")
     else:
         c1, c2 = st.columns([1, 1])
         with c1:
@@ -174,13 +172,13 @@ staircase.
             price_metrics(r["marginal_price"].iloc[0])
             st.dataframe(r["generators_t"].T.rename(columns={0: "MW dispatched"}),
                          use_container_width=True)
-            st.caption(f"Total system cost: €{r['objective']:,.0f}/h")
+            st.caption(f"Total system cost: €{r['objective']:.0f}/h")
 
         st.info(
             f"The **price equals the marginal cost of the last generator dispatched**. "
-            f"Push demand up past ~46,000 MW and Oil (€80/MWh) has to switch on — watch "
+            f"Push demand up past ~46,000 MW and Oil (€80/MWh) has to switch on: watch "
             f"the price jump from €60 to €80 in one step. Push wind capacity to 0 and "
-            f"notice the price *doesn't* change (Gas is still marginal) — but push it high "
+            f"notice the price *doesn't* change (Gas is still marginal), but push it high "
             f"enough and cheaper Wind can push Gas out of the mix entirely: the merit-order "
             f"effect, live in an optimiser instead of a hand-built staircase."
         )
@@ -193,7 +191,7 @@ elif example.startswith("2"):
 
 Mozambique has cheap hydro (€0/MWh) but a small local market; South Africa has a huge
 market but no generator cheaper than €30/MWh. A single 500 MW line connects them. Cheap
-hydro should want to flow toward the expensive market — but only as much as the line
+hydro should want to flow toward the expensive market, but only as much as the line
 allows.
         """
     )
@@ -230,11 +228,11 @@ allows.
                      use_container_width=True)
 
     st.info(
-        "Drag the line capacity **down to 0**: the two markets fully separate — Mozambique "
+        "Drag the line capacity **down to 0**: the two markets fully separate. Mozambique "
         "clears at €0 (all its hydro is stranded above local demand) and South Africa stays "
         "at €60. Drag it **up past ~1,400 MW**: Mozambique can now export all its spare "
         "hydro, and once the line stops binding the two prices should actually **converge** "
-        "— exactly the K→0 and K→∞ extremes from the **Congestion Sandbox** page, just with "
+        ": exactly the K→0 and K→∞ extremes from the **Congestion Sandbox** page, just with "
         "a proper multi-generator merit order behind each node instead of a single linear "
         "supply curve."
     )
@@ -243,11 +241,10 @@ allows.
 elif example.startswith("3"):
     st.markdown(
         """
-### Three zones, a mesh network — market splitting
+### Three zones, a mesh network: market splitting
 
 Add Eswatini into the mix: now there are three interconnected markets and three
-transmission corridors forming a small mesh. This is "market splitting" in miniature —
-the same mechanism that splits, say, Germany and France into separate price zones on the
+transmission corridors forming a small mesh. This is "market splitting" in miniature: the same mechanism that splits, say, Germany and France into separate price zones on the
 real European power exchange whenever their interconnector is congested.
         """
     )
@@ -299,11 +296,11 @@ real European power exchange whenever their interconnector is congested.
 
         n_prices = prices.round(2).nunique()
         if n_prices == 1:
-            st.success("All three zones share **one price** right now — the network isn't "
+            st.success("All three zones share **one price** right now. The network isn't "
                        "congested anywhere, so this behaves like one big market.")
         else:
             st.warning(f"There are **{n_prices} different prices** across the three zones "
-                       "right now — at least one line is congested, splitting the market. "
+                       "right now: at least one line is congested, splitting the market. "
                        "This is exactly what European day-ahead market splitting does in "
                        "practice.")
     else:
@@ -315,21 +312,20 @@ elif example.startswith("4"):
         """
 ### A price-sensitive (elastic) load
 
-Every earlier example treated demand as **fixed** — it must be served no matter the price
+Every earlier example treated demand as **fixed**: it must be served no matter the price
 (this is standard for households, and is what makes electricity demand so inelastic in
 practice, see the **Elasticity Explorer** page). But some large industrial consumers
 genuinely have a **willingness to pay**: above some price, they'd rather curtail
-production than buy power. We model that as a generator that's allowed to be *negative*
-— PyPSA's own trick, `p_max_pu=0, p_min_pu=-1` — with its marginal cost set to the
+production than buy power. We model that as a generator that's allowed to be *negative* (PyPSA's own trick, `p_max_pu=0, p_min_pu=-1`) with its marginal cost set to the
 consumer's willingness to pay.
         """
     )
     equation(
         r"-\bar{d} \le g_{\text{industrial}} \le 0, \qquad \text{cost}_{\text{industrial}} = w",
         {
-            r"g_{\text{industrial}}": "the industrial 'generator' — negative means consuming.",
+            r"g_{\text{industrial}}": "the industrial 'generator'. Negative means consuming.",
             r"\bar d": "the industrial load's maximum possible consumption (MW).",
-            "w": "the industrial consumer's willingness to pay (€/MWh) — set as its marginal cost.",
+            "w": "the industrial consumer's willingness to pay (€/MWh), set as its marginal cost.",
         },
     )
     industrial_cap = st.slider("Industrial load, maximum possible (MW)", 0, 12000, 8000, 500)
@@ -356,13 +352,13 @@ consumer's willingness to pay.
         st.plotly_chart(dispatch_chart(plot_t), use_container_width=True)
     with c2:
         price_metrics(r["marginal_price"].iloc[0])
-        st.metric("Industrial demand served", f"{served:,.0f} / {industrial_cap:,.0f} MW",
-                   f"−{curtailed:,.0f} MW curtailed" if curtailed > 1 else "fully served ✅")
+        st.metric("Industrial demand served", f"{served:.0f} / {industrial_cap:.0f} MW",
+                   f"−{curtailed:.0f} MW curtailed" if curtailed > 1 else "fully served ✅")
 
     if curtailed > 1:
         st.warning(
             f"The clearing price (€{r['marginal_price'].iloc[0,0]:.0f}/MWh) has risen above "
-            f"the industrial consumer's willingness to pay (€{willingness}/MWh) — so it's "
+            f"the industrial consumer's willingness to pay (€{willingness}/MWh), so it's "
             "cheaper for them to shut down part of their process than to keep buying power. "
             "This is **demand response** in action: elastic demand voluntarily leaving the "
             "market exactly when supply is tight, instead of a household paying whatever "
@@ -378,9 +374,9 @@ elif example.startswith("5"):
         """
 ### Variable wind over a 4-hour horizon
 
-Real dispatch problems span time, not just one snapshot — and wind output changes hour to
+Real dispatch problems span time, not just one snapshot, and wind output changes hour to
 hour. Here the wind fleet's availability follows a fixed weather profile while demand
-grows through the afternoon; watch how the mix — and the price — has to keep re-solving
+grows through the afternoon; watch how the mix, and the price, has to keep re-solving
 itself every hour.
         """
     )
@@ -413,7 +409,7 @@ itself every hour.
     st.plotly_chart(fig_price, use_container_width=True)
 
     st.info(
-        "Notice the price only moves when the **marginal generator changes** — it's flat "
+        "Notice the price only moves when the **marginal generator changes**: it's flat "
         "at €60/MWh (Gas) across hours where Gas is still the last unit needed, and jumps "
         "to €80/MWh (Oil) the moment demand outgrows what Coal, Wind and Gas can cover "
         "together. Try dragging wind CF down across all four hours: Oil switches on "
@@ -427,7 +423,7 @@ elif example.startswith("6"):
 ### Adding storage: price arbitrage
 
 Same variable-wind, 4-hour problem as Example 5, plus one pumped-hydro storage unit. A
-storage unit doesn't generate anything on its own — it just **moves energy through time**,
+storage unit doesn't generate anything on its own: it just **moves energy through time**,
 buying (charging) when it's cheap and selling (discharging) when it's expensive. Watch how
 much it can flatten the price spike from Example 5 with a fairly small amount of power and
 energy capacity.
@@ -496,15 +492,15 @@ energy capacity.
 
     savings = r_base["objective"] - r["objective"]
     m1, m2 = st.columns(2)
-    m1.metric("System cost without storage", f"€{r_base['objective']:,.0f}")
-    m2.metric("System cost with storage", f"€{r['objective']:,.0f}",
-               f"−€{savings:,.0f} saved" if savings > 0 else None)
+    m1.metric("System cost without storage", f"€{r_base['objective']:.0f}")
+    m2.metric("System cost with storage", f"€{r['objective']:.0f}",
+               f"−€{savings:.0f} saved" if savings > 0 else None)
 
     st.info(
         "This is **price arbitrage**: the storage unit charges in the cheap early hours "
         "(negative bars) and discharges in the expensive later hours (positive bars), "
         "shaving the peak off Oil's most expensive hour and pulling the price spike down "
-        "toward the flatter, cheaper price path. It never has to be told to do this — the "
+        "toward the flatter, cheaper price path. It never has to be told to do this: the "
         "LP finds it automatically, because buying low and selling high is simply what "
         "minimises total system cost."
     )
@@ -513,8 +509,8 @@ st.divider()
 with st.expander("💡 How this model works under the hood"):
     st.markdown(
         """
-Every example above builds a small **network** — buses, generators (with a capacity and a
-marginal cost), loads, and optionally links or storage — and hands it to one linear
+Every example above builds a small **network**, buses, generators (with a capacity and a
+marginal cost), loads, and optionally links or storage, and hands it to one linear
 program that minimises total generation cost subject to "generation must equal demand at
 every bus, every hour." The solver (`scipy.optimize.linprog`, method `"highs"`) returns not
 just the optimal dispatch but the **dual value** of each power-balance constraint, which is
@@ -523,7 +519,7 @@ precisely the nodal price you see reported above.
 This is a simplified "transport model," exactly like PyPSA's own simple examples: links are
 modelled as a single capacity-limited, lossless connection (like an NTC or an HVDC line),
 not as physical AC lines obeying Kirchhoff's voltage law. That's a deliberate
-simplification — it's enough to teach market splitting, congestion rent, and price
+simplification: it's enough to teach market splitting, congestion rent, and price
 convergence without needing full AC power-flow physics.
         """
     )

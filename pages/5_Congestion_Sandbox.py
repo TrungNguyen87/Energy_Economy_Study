@@ -20,11 +20,11 @@ equation(
     r"P_1(Q_1) = a_1 + b_1 Q_1 \qquad P_2(Q_2) = a_2 + b_2 Q_2 \qquad "
     r"F = Q_1 - Q_1^B = Q_2^B - Q_2,\ \ |F|\le K",
     {
-        "P_1, P_2": "local price at each node — set by whichever generator is marginal there.",
+        "P_1, P_2": "local price at each node, set by whichever generator is marginal there.",
         "a_i, b_i": "each node's local generator supply curve (intercept & slope), same idea as the Market Clearing page.",
-        "Q_1^B, Q_2^B": "each node's fixed local demand (the 'B' is for 'base' — it doesn't respond to price here).",
+        "Q_1^B, Q_2^B": "each node's fixed local demand (the 'B' is for 'base'. It doesn't respond to price here).",
         "F": "power flow across the line, from node 1 to node 2 (negative = flowing the other way).",
-        "K": "the line's transmission capacity — flow can never exceed this in either direction.",
+        "K": "the line's transmission capacity: flow can never exceed this in either direction.",
     },
 )
 
@@ -87,7 +87,7 @@ for col, title, Q1v, Q2v, p1v, p2v, Fv in [
         st.write(f"Congestion rent = {abs(p1v-p2v)*abs(Fv):.0f} €/h")
 
 st.caption(
-    "**Congestion rent** = |P₁ − P₂| × |F| — the price gap between the two nodes, times the "
+    "**Congestion rent** = |P₁ − P₂| × |F|: the price gap between the two nodes, times the "
     "MW actually flowing. It's the money the line's owner collects for enabling cheaper power "
     "to reach the expensive node; it only appears when the line is the binding constraint "
     "(strictly between K=0 and K=∞)."
@@ -119,7 +119,7 @@ st.plotly_chart(fig, use_container_width=True)
 st.caption(
     "Notice the congestion rent is **zero at both extremes** (no interconnection at all, "
     "or so much interconnection that prices fully converge) and **peaks somewhere in the "
-    "middle** — the network operator earns most from moderate, binding scarcity, exactly "
+    "middle**: the network operator earns most from moderate, binding scarcity, exactly "
     "as in the lecture's figure from Kirschen."
 )
 
