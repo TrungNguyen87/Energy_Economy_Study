@@ -11,63 +11,102 @@ letter without leaving the page.
 
 import streamlit as st
 
-# topic -> (study_priority, page_path_or_None, page_label, why)
+# topic -> (study_priority, page_path_or_None, page_label, why, guide_pdf_page)
 # study_priority mirrors the "sensible order" app.py recommends for newcomers; used as a
 # tie-breaker when two missed topics have the same number of wrong answers.
-TOPIC_STUDY_MAP: dict[str, tuple[int, str | None, str, str]] = {
+# guide_pdf_page is the page number of that topic's section in assets/electricity_markets_primer.pdf
+# (the Beginner's Study Guide), used to deep-link the Study Guide page's PDF viewer via "#page=N".
+# Ordered to match the course's actual lecture sequence (and the Study Guide's topic
+# numbering 01-13), so study_priority below is just each entry's position in this dict.
+TOPIC_STUDY_MAP: dict[str, tuple[int, str | None, str, str, int]] = {
     "Introduction": (
-        0, None, "Course overview",
+        0, "pages/0_Study_Guide.py", "Study Guide, topic 01",
         "No dedicated simulator: this is scene-setting: what electricity markets are and why they're designed the way they are.",
-    ),
-    "Microeconomics": (
-        1, "pages/2_Market_Clearing_Calculator.py", "Market Clearing Calculator",
-        "Start here: supply/demand curves, surplus, and tax/subsidy incidence underpin almost everything else in the course.",
-    ),
-    "Electricity Markets": (
-        2, "pages/1_Merit_Order_Simulator.py", "Merit Order Simulator",
-        "The core mental model of the whole course: how generators stack up by cost and set the clearing price.",
-    ),
-    "Energy Trading": (
-        3, "pages/6_Power_Trader_Game.py", "Power Trader Game",
-        "Bidding strategy in a uniform-price auction: play it under pressure to make the theory stick.",
-    ),
-    "Financial Management": (
-        4, "pages/3_LCOE_and_Investment.py", "LCOE & Investment Calculator",
-        "Present value, annuities, NPV: the toolkit behind every investment decision in the course.",
-    ),
-    "Investment": (
-        4, "pages/3_LCOE_and_Investment.py", "LCOE & Investment Calculator",
-        "How a generator decides whether to get built: LCOE, NPV and IRR, worked interactively.",
-    ),
-    "Renewables Support": (
-        5, "pages/3_LCOE_and_Investment.py", "LCOE & Investment Calculator",
-        "Try plugging in a feed-in tariff as your 'expected achieved price' to see how support schemes de-risk investment.",
-    ),
-    "The Grid": (
-        6, "pages/5_Congestion_Sandbox.py", "Congestion Sandbox",
-        "Transmission constraints, nodal/zonal pricing, and where congestion rent comes from.",
-    ),
-    "Resource Management": (
-        7, "pages/8_Practice_Problems.py", "Practice Problems (#5, Hotelling's Rule)",
-        "Exhaustible-resource pricing over time: why scarcity rent grows at the discount rate.",
-    ),
-    "Gas Markets": (
-        8, None, "Course notes on Gas Markets",
-        "No dedicated simulator yet: review the lecture slides on gas market structure and pricing.",
-    ),
-    "Carbon Markets": (
-        9, "pages/1_Merit_Order_Simulator.py", "Merit Order Simulator (CO₂ price slider)",
-        "Use the CO₂ price slider there to see how carbon pricing reshuffles the merit order.",
+        2,
     ),
     "Energy Balances": (
-        10, None, "Course notes on Energy Balances",
-        "No dedicated simulator yet: review the lecture slides on primary/final energy accounting.",
+        1, "pages/0_Study_Guide.py", "Study Guide, topic 02",
+        "No dedicated simulator yet: read the Study Guide section on units, capacity factor and full-load hours.",
+        3,
+    ),
+    "Microeconomics": (
+        2, "pages/2_Market_Clearing_Calculator.py", "Market Clearing Calculator",
+        "Start here: supply/demand curves, surplus, and tax/subsidy incidence underpin almost everything else in the course.",
+        5,
+    ),
+    "Electricity Markets": (
+        3, "pages/1_Merit_Order_Simulator.py", "Merit Order Simulator",
+        "The core mental model of the whole course: how generators stack up by cost and set the clearing price.",
+        9,
+    ),
+    "Energy Trading": (
+        4, "pages/6_Power_Trader_Game.py", "Power Trader Game",
+        "Bidding strategy in a uniform-price auction: play it under pressure to make the theory stick.",
+        12,
+    ),
+    "The Grid": (
+        5, "pages/5_Congestion_Sandbox.py", "Congestion Sandbox",
+        "Transmission constraints, nodal/zonal pricing, and where congestion rent comes from.",
+        14,
+    ),
+    "Financial Management": (
+        6, "pages/3_LCOE_and_Investment.py", "LCOE & Investment Calculator",
+        "Present value, annuities, NPV: the toolkit behind every investment decision in the course.",
+        16,
+    ),
+    "Investment": (
+        7, "pages/3_LCOE_and_Investment.py", "LCOE & Investment Calculator",
+        "How a generator decides whether to get built: LCOE, NPV and IRR, worked interactively.",
+        19,
+    ),
+    "Renewables Support": (
+        8, "pages/3_LCOE_and_Investment.py", "LCOE & Investment Calculator",
+        "Try plugging in a feed-in tariff as your 'expected achieved price' to see how support schemes de-risk investment.",
+        21,
+    ),
+    "Resource Management": (
+        9, "pages/8_Practice_Problems.py", "Practice Problems (#5, Hotelling's Rule)",
+        "Exhaustible-resource pricing over time: why scarcity rent grows at the discount rate.",
+        23,
+    ),
+    "Gas Markets": (
+        10, "pages/0_Study_Guide.py", "Study Guide, topic 11",
+        "No dedicated simulator yet: read the Study Guide section on pipeline economics and double marginalisation.",
+        24,
+    ),
+    "Carbon Markets": (
+        11, "pages/1_Merit_Order_Simulator.py", "Merit Order Simulator (CO₂ price slider)",
+        "Use the CO₂ price slider there to see how carbon pricing reshuffles the merit order.",
+        26,
     ),
     "The Future": (
-        11, None, "Course notes / class discussion",
-        "Forward-looking topics without a fixed formula: review lecture slides and discussion notes.",
+        12, "pages/0_Study_Guide.py", "Study Guide, topic 13",
+        "Forward-looking topics without a fixed formula: read the Study Guide's closing section, 'The road ahead'.",
+        28,
     ),
 }
+
+
+def graded_check(rows: list[tuple[str, float | None, float, str]], tol_pct: float = 3.0) -> tuple[int, int]:
+    """Render pass/fail feedback for a set of (label, student_value, correct_value, unit) rows.
+
+    Used by the Practice Problems page to auto-grade a guided answer box against a value
+    computed live from the problem's current (possibly randomised) parameters. A tolerance
+    of a few percent absorbs rounding in the student's own arithmetic without being so loose
+    that a wrong method still passes.
+    """
+    n_correct = 0
+    for label, student, correct, unit in rows:
+        if student is None:
+            st.warning(f"◻️ **{label}**: no answer entered. (correct: {correct:.2f}{unit})")
+            continue
+        tol = max(abs(correct) * tol_pct / 100, 0.05)
+        if abs(student - correct) <= tol:
+            n_correct += 1
+            st.success(f"✅ **{label}**: {student:g}{unit} — correct.")
+        else:
+            st.error(f"❌ **{label}**: you said {student:g}{unit}, correct is **{correct:.2f}{unit}**.")
+    return n_correct, len(rows)
 
 
 def equation(latex: str, symbols: dict[str, str] | None = None, key: str | None = None) -> None:
@@ -112,7 +151,7 @@ def study_plan(quiz_log: list[dict]) -> None:
 
     ranked = sorted(
         miss_counts.items(),
-        key=lambda kv: (-kv[1], TOPIC_STUDY_MAP.get(kv[0], (99, None, "", ""))[0]),
+        key=lambda kv: (-kv[1], TOPIC_STUDY_MAP.get(kv[0], (99, None, "", "", 0))[0]),
     )
 
     st.subheader("📚 What to study first")
@@ -121,8 +160,8 @@ def study_plan(quiz_log: list[dict]) -> None:
         "itself: fix the earliest foundation first, since later topics lean on it."
     )
     for rank, (topic, n_wrong) in enumerate(ranked, start=1):
-        priority, page_path, page_label, why = TOPIC_STUDY_MAP.get(
-            topic, (99, None, "Course notes", "Review the lecture material for this topic.")
+        priority, page_path, page_label, why, _guide_page = TOPIC_STUDY_MAP.get(
+            topic, (99, None, "Course notes", "Review the lecture material for this topic.", 0)
         )
         n_seen = seen_counts[topic]
         with st.container(border=True):

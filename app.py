@@ -24,6 +24,8 @@ Use the sidebar (**›** at the top-left if it's collapsed) to jump between page
 """
 )
 
+st.page_link("pages/0_Study_Guide.py", label="📖 Start here: the Beginner's Study Guide", icon="📖")
+
 col1, col2 = st.columns(2)
 
 with col1:
@@ -36,6 +38,9 @@ with col1:
   for price, volume, consumer/producer surplus, taxes and subsidies.
 - **LCOE & Investment Calculator**: turn capex/opex into a levelised cost and an
   NPV/IRR verdict, the way an investor would.
+- **Screening Curves & Generation Mix**: plot every technology's annual cost against
+  utilisation, find where the cheapest choice switches, and read the optimal capacity
+  mix off a system's load duration curve.
 - **Elasticity Explorer**: see why electricity demand is (mostly) inelastic, and what
   that means for pricing power.
 - **Two-Node Congestion Sandbox**: connect two markets with a limited transmission
@@ -54,11 +59,12 @@ with col2:
 - **Power Trader Game**: run a power plant portfolio for 10 rounds. Bid too high and
   you don't get dispatched; bid below cost and you lose money on every MWh. Beat the
   market.
-- **Quiz Challenge**: 55 exam-style questions pulled straight from the course (15 per
+- **Quiz Challenge**: 62 exam-style questions pulled straight from the course (15 per
   round), shuffled every run, with a streak counter and instant explanations.
-- **Practice Problems**: worked exercises (with hidden solutions) adapted from the
-  course's exercise sheets: KKT shadow prices, Cournot duopoly, feed-in tariffs,
-  hedging with options, and more.
+- **Practice Problems**: 5 auto-graded exercises adapted from the course's exercise
+  sheets (tax incidence, merit order, LCOE, congestion, Hotelling's Rule). Type your
+  answer into each part, get instant right/wrong feedback, then hit **New numbers**
+  for a fresh version once you've got it.
         """
     )
 
@@ -75,6 +81,7 @@ poke at exactly that, from a different angle each time.
 
 If you're brand new to the material, a sensible order is:
 
+0. **Study Guide** (read topics 01-04 at least: they're load-bearing for everything after)
 1. **Merit Order Simulator** (the core mental model of an electricity market)
 2. **Market Clearing Calculator** (the maths behind it: surplus, tax, subsidy)
 3. **Elasticity Explorer** (why electricity behaves differently to other goods)
@@ -87,10 +94,4 @@ If you're brand new to the material, a sensible order is:
 Have fun, and remember that in real electricity markets, the stakes are usually higher
 than your score here, but the logic is exactly the same.
 """
-)
-
-st.info(
-    "📖 Pair this app with the companion **Beginner's Study Guide** for the "
-    "explanations, formulas and glossary behind every simulator.",
-    icon="📖",
 )

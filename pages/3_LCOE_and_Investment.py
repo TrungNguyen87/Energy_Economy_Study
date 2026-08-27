@@ -219,6 +219,10 @@ with st.expander("What to try next"):
   of IRR.
         """
     )
+    st.page_link(
+        "pages/11_Screening_Curves.py",
+        label="→ One technology's LCOE at one FLH is a point. See the whole curve on Screening Curves & Generation Mix",
+    )
 
 st.divider()
 st.subheader("NPV sensitivity to the discount rate")

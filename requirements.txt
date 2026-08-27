@@ -3,3 +3,4 @@ numpy>=1.26
 pandas>=2.2
 plotly>=5.22
 scipy>=1.11
+pypdfium2>=4.30

@@ -140,8 +140,8 @@ else:
     st.info(f"💡 {question['explain']}")
 
     if chosen != correct_idx:
-        _, page_path, page_label, _ = TOPIC_STUDY_MAP.get(
-            question["topic"], (99, None, "Course notes", "")
+        _, page_path, page_label, _, _guide_page = TOPIC_STUDY_MAP.get(
+            question["topic"], (99, None, "Course notes", "", 0)
         )
         if page_path:
             st.page_link(page_path, label=f"↪ Shaky on {question['topic']}? Try {page_label}")
