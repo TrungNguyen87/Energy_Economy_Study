@@ -70,7 +70,7 @@ st.markdown(
 
 The lecture covers a lot of ground: microeconomics, electricity market design, grids,
 trading, finance, resource economics, gas, carbon markets. The single idea that ties
-almost all of it together is the **supply–demand intersection**, so most pages let you
+almost all of it together is the **supply and demand intersection**, so most pages let you
 poke at exactly that, from a different angle each time.
 
 If you're brand new to the material, a sensible order is:

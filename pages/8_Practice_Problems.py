@@ -79,12 +79,12 @@ effect**.
 with st.expander("💡 Show solution"):
     st.markdown(
         """
-**a)** Stack in order: Wind (0–10 GW), Nuclear (10–18 GW), Lignite (18–30 GW): cumulative
+**a)** Stack in order: Wind (0 to 10 GW), Nuclear (10 to 18 GW), Lignite (18 to 30 GW): cumulative
 capacity reaches exactly 30 GW at the top of Lignite. The marginal plant is **Lignite**,
 clearing price **25 €/MWh**.
 
-**b)** With 18 GW of wind: Wind (0–18), Nuclear (18–26), and only 4 GW of Lignite needed
-(26–30 GW) to meet demand. The marginal plant is still **Lignite**, so the price is still
+**b)** With 18 GW of wind: Wind (0 to 18), Nuclear (18 to 26), and only 4 GW of Lignite needed
+(26 to 30 GW) to meet demand. The marginal plant is still **Lignite**, so the price is still
 **25 €/MWh** in this case, but if wind had risen further (say to 23 GW), Nuclear would
 become marginal at **15 €/MWh**. This is the merit order effect: cheap renewables push
 expensive fossil plants **down and off** the stack, lowering the clearing price, even
