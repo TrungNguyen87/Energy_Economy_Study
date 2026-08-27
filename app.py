@@ -43,6 +43,9 @@ with col1:
   mix off a system's load duration curve.
 - **Elasticity Explorer**: see why electricity demand is (mostly) inelastic, and what
   that means for pricing power.
+- **Cournot Duopoly**: two generators picking output instead of price, each aware their
+  own quantity moves the market. See where the Nash equilibrium sits between competition
+  and monopoly, and try (and fail) to beat it.
 - **Two-Node Congestion Sandbox**: connect two markets with a limited transmission
   line and watch congestion rent appear.
 - **Transmission Shadow Prices**: reproduces the course's Pyomo/GLPK programming

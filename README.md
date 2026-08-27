@@ -59,6 +59,9 @@ credited again in that section below.
   generation mix off an approximated system load duration curve.
 - `4_Elasticity_Explorer.py`: see why electricity demand is (mostly) inelastic and what
   that implies for pricing power and revenue.
+- `12_Cournot_Duopoly.py`: two generators choosing quantity, each aware their own output
+  moves the price. Reaction-function chart, a "play firm 1" panel that proves you can't
+  beat the Nash equilibrium, and a competition/Cournot/monopoly welfare comparison.
 - `5_Congestion_Sandbox.py`: connect two regional markets with a limited transmission
   line and watch congestion rent appear as capacity is squeezed.
 
