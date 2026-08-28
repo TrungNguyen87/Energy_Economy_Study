@@ -156,7 +156,8 @@ electricity-markets-lab/
 ├── data/
 │   ├── quiz_questions.py               # question bank for the Quiz Challenge
 │   ├── ui_helpers.py                   # shared equation rendering, grading + study-plan logic
-│   └── dispatch_engine.py              # small LP economic-dispatch engine (scipy-based)
+│   ├── dispatch_engine.py              # small LP economic-dispatch engine (scipy-based)
+│   └── progress_store.py               # local-file progress persistence (no login, no server)
 ├── CHANGELOG.md                        # running log of what's shipped, in progress, planned
 ├── ROADMAP.md                          # the development plan this changelog works from
 ├── requirements.txt
@@ -168,6 +169,12 @@ electricity-markets-lab/
 - All simulators are self-contained and deterministic given their inputs, except the Power
   Trader Game and Quiz Challenge, which use randomness seeded per session/round so replays
   don't repeat exactly.
+- **Progress persists across restarts**, but only locally: the Quiz Challenge, Practice
+  Problems and Power Trader Game each save their results to `.streamlit/progress.json`
+  (already gitignored) via `data/progress_store.py`. There's no login and no server-side
+  database, by design: it's one save-game slot per machine, not a multi-user account
+  system. The landing page shows a "Welcome back" summary when a save file exists, with a
+  one-click reset.
 - `dispatch_engine.py` builds a small linear program (buses, generators, loads, links,
   storage) and solves it with `scipy.optimize.linprog`; nodal prices come straight from the
   solver's dual values on each bus's power-balance constraint. It was validated by

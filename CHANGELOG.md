@@ -11,12 +11,10 @@ This project has no versioned releases; entries are grouped by date (`YYYY-MM-DD
 
 ### Planned
 
-The authoritative plan is **`ROADMAP.md`**. As of 2026-08-28, **Q1, Q2 and Q3 are all
-complete**: every ee-25 lecture topic except Energy Balances now has a dedicated
-interactive page or is intentionally guide-only (Introduction, The Future). **Q4
-(Retention & polish)** is the active quarter:
+The authoritative plan is **`ROADMAP.md`**. Q1, Q2 and Q3 are complete. **Q4 (Retention &
+polish)** is in progress:
 
-- Persist quiz/practice/game progress across restarts (local file or lightweight account)
+- ✅ Persist quiz/practice/game progress across restarts — shipped 2026-08-28, see below
 - Mobile pass on multi-column layouts (equation triptychs, wide data editors)
 - Instructor mode: assign a problem set, see common wrong answers across a class
 - Full-course capstone mixing every simulator's numbers into one long-form case study
@@ -25,7 +23,7 @@ interactive page or is intentionally guide-only (Introduction, The Future). **Q4
 
 ### In progress
 
-- _Nothing yet — awaiting direction on which Q4 item to start._
+- _Q4's remaining three items (mobile pass, instructor mode, capstone) — not yet started._
 
 ## 2026-08-28
 
@@ -92,6 +90,36 @@ interactive page or is intentionally guide-only (Introduction, The Future). **Q4
   check). Every new page's core formulas were additionally checked against a hand
   computation or the source lecture/exercise's own worked answer before shipping (see
   the `ROADMAP.md` "Shipped so far" entries for the specific numbers each one reproduces).
+
+### Added — Q4: progress persistence
+
+- **`data/progress_store.py`**: a small local-file (`.streamlit/progress.json`, already
+  gitignored) progress store — `load()`/`save_all()`/`get()`/`set_key()`/`reset()`. One
+  save-game slot per machine; no login, no server-side database, consistent with the
+  app's existing "no external API calls" design.
+- **Quiz Challenge**: saves attempts, best streak, best score, and per-topic miss/seen
+  counts pooled across every round ever played on this machine, on top of the existing
+  per-round `study_plan()`. New `all_time_weak_spots()` in `data/ui_helpers.py` (shares
+  its ranking logic with `study_plan()` via a new `_render_ranked_topics()` helper)
+  renders the pooled view on the end screen; the sidebar shows the all-time line too.
+- **Practice Problems**: `pp_score` now loads from the saved file instead of starting
+  empty, so a returning session shows "you'd already solved N/5" and picks up exactly
+  where it left off; every `report_score()` call re-saves.
+- **Power Trader Game**: saves games played, best cumulative profit, best benchmark
+  ratio, and times the truthful-bidding benchmark was beaten; shown in the sidebar and
+  on the game-over screen.
+- **Landing page (`app.py`)**: a "Welcome back" summary card (only shown once a save
+  file exists) rolling up all three, plus a one-click "Reset my progress" button.
+
+### Verified — Q4 persistence
+
+- Full playthroughs scripted via `AppTest` for all three: a complete 15-question quiz
+  round (twice, to confirm cross-round merging: attempts 1→2, best streak/score take the
+  max, topic counts sum correctly); a Practice Problems "Check" click (confirmed the
+  save file, the reload restore message, and the running score summary); a full
+  10-round Power Trader game (confirmed `games_played`, `best_profit` and
+  `times_beat_benchmark` all land correctly). Also confirmed the landing page's
+  "Welcome back" card renders from a populated save file and its reset button empties it.
 
 ## 2026-08-27
 

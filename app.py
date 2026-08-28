@@ -1,5 +1,7 @@
 import streamlit as st
 
+from data import progress_store
+
 st.set_page_config(
     page_title="Electricity Markets Lab",
     page_icon="⚡",
@@ -11,6 +13,32 @@ st.caption(
     "An interactive companion to the Electricity Markets / Energy Economics course "
     "(based on TU Berlin's Energy Economics lecture series)."
 )
+
+progress = progress_store.load()
+if progress:
+    quiz, pp, game = progress.get("quiz", {}), progress.get("practice_problems", {}), progress.get("power_trader", {})
+    with st.container(border=True):
+        st.markdown("#### 💾 Welcome back")
+        bits = []
+        if quiz.get("attempts"):
+            bits.append(f"**Quiz Challenge**: {quiz['attempts']} round(s), best streak "
+                        f"{quiz.get('best_streak', 0)}, best score {quiz.get('best_pct', 0):.0f}%")
+        if pp:
+            n_solved = sum(1 for c, t in pp.values() if c == t)
+            bits.append(f"**Practice Problems**: {n_solved}/5 fully solved")
+        if game.get("games_played"):
+            bits.append(f"**Power Trader Game**: {game['games_played']} game(s), best profit "
+                        f"{game.get('best_profit', 0):,.0f} €, beat the benchmark "
+                        f"{game.get('times_beat_benchmark', 0)}×")
+        for b in bits:
+            st.markdown(f"- {b}")
+        st.caption(
+            "Saved locally to `.streamlit/progress.json` on this machine, not to any account "
+            "or server: nothing here is shared with anyone else running this app elsewhere."
+        )
+        if st.button("🗑️ Reset my progress"):
+            progress_store.reset()
+            st.rerun()
 
 st.markdown(
     """

@@ -1,6 +1,7 @@
 import numpy as np
 import streamlit as st
 
+from data import progress_store
 from data.ui_helpers import graded_check
 
 st.set_page_config(page_title="Practice Problems", page_icon="📝", layout="wide")
@@ -18,11 +19,18 @@ fresh version of the same problem once you've got it.
 )
 
 if "pp_score" not in st.session_state:
-    st.session_state.pp_score = {}
+    # Restore whatever was solved in a previous session (survives a restart); a fresh
+    # browser tab on the same machine picks up right where the last one left off.
+    st.session_state.pp_score = dict(progress_store.get("practice_problems", {}))
+    if st.session_state.pp_score:
+        n_solved = sum(1 for c, t in st.session_state.pp_score.values() if c == t)
+        st.info(f"💾 Welcome back: you'd already fully solved **{n_solved}/5** problems. "
+                f"Scroll down to see where you left off, or hit **New numbers** for a fresh version.")
 
 
 def report_score(problem_id: str, n_correct: int, n_total: int) -> None:
     st.session_state.pp_score[problem_id] = (n_correct, n_total)
+    progress_store.set_key("practice_problems", st.session_state.pp_score)
     if n_correct == n_total:
         st.balloons() if n_total >= 3 else None
         st.success(f"**{n_correct}/{n_total} correct.** Nice, that's the full problem.")

@@ -171,6 +171,14 @@ Concrete, tested changes already in the working tree:
   to the FIAS course's 3rd Exercise Sheet's exact 3-node network; verified the computed
   PTDF matrix matches the exercise's own given answer exactly before shipping. Lets you
   set net injections at each bus and checks every line's thermal feasibility live.
+- **Progress persistence** (`data/progress_store.py`, Q4): Quiz Challenge, Practice
+  Problems and Power Trader Game each now save their results to a local
+  `.streamlit/progress.json` (already gitignored), restored on the next run. Deliberately
+  a local file, not an "account": this app has no login and no server, and a lightweight
+  account system would be new infrastructure this project doesn't otherwise need. The
+  landing page shows a "Welcome back" summary with a one-click reset. Verified with full
+  scripted playthroughs of all three (quiz round ×2 to check cross-round merging, a
+  Practice Problems check, a full 10-round trading game).
 
 ## Making the rest of the exercises interactive
 
@@ -228,7 +236,8 @@ Each quarter closes a gap identified above, in the order a beginner actually hit
 
 **Q4 · Retention & polish — make it stick across sessions** *(now the active quarter: Q1-Q3 are complete)*
 
-- Persist quiz/practice/game progress (local file or lightweight account) across restarts
+- ✅ ~~Persist quiz/practice/game progress across restarts~~ — shipped 2026-08-28 as
+  `data/progress_store.py` (local file, not an account system — see "Shipped so far")
 - Mobile pass on multi-column layouts (equation triptychs, wide data editors)
 - Instructor mode: assign a problem set, see common wrong answers across a class
 - Full-course capstone: one long-form review mixing every simulator's numbers into a

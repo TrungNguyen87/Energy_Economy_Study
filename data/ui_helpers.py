@@ -127,6 +127,25 @@ def equation(latex: str, symbols: dict[str, str] | None = None, key: str | None 
                     st.markdown(f"&nbsp;&nbsp;**{label}**: {desc}", unsafe_allow_html=True)
 
 
+def _render_ranked_topics(miss_counts: dict, seen_counts: dict, unit: str) -> None:
+    """Shared renderer behind study_plan() and all_time_weak_spots(): rank topics by
+    misses (ties broken by the course's own topic order), and link each to its page."""
+    ranked = sorted(
+        miss_counts.items(),
+        key=lambda kv: (-kv[1], TOPIC_STUDY_MAP.get(kv[0], (99, None, "", "", 0))[0]),
+    )
+    for rank, (topic, n_wrong) in enumerate(ranked, start=1):
+        priority, page_path, page_label, why, _guide_page = TOPIC_STUDY_MAP.get(
+            topic, (99, None, "Course notes", "Review the lecture material for this topic.", 0)
+        )
+        n_seen = seen_counts[topic]
+        with st.container(border=True):
+            st.markdown(f"**{rank}. {topic}**: missed {n_wrong}/{n_seen} {unit}")
+            st.caption(why)
+            if page_path:
+                st.page_link(page_path, label=f"Go to {page_label} →")
+
+
 def study_plan(quiz_log: list[dict]) -> None:
     """Given the quiz's per-question log (topic, correct bool), render a ranked
     'study this first' list: topics with the most misses first, tied topics broken
@@ -149,23 +168,23 @@ def study_plan(quiz_log: list[dict]) -> None:
                     "shuffle to keep it up.")
         return
 
-    ranked = sorted(
-        miss_counts.items(),
-        key=lambda kv: (-kv[1], TOPIC_STUDY_MAP.get(kv[0], (99, None, "", "", 0))[0]),
-    )
-
     st.subheader("📚 What to study first")
     st.caption(
         "Ranked by how many of these you missed, then by the order the course builds on "
         "itself: fix the earliest foundation first, since later topics lean on it."
     )
-    for rank, (topic, n_wrong) in enumerate(ranked, start=1):
-        priority, page_path, page_label, why, _guide_page = TOPIC_STUDY_MAP.get(
-            topic, (99, None, "Course notes", "Review the lecture material for this topic.", 0)
-        )
-        n_seen = seen_counts[topic]
-        with st.container(border=True):
-            st.markdown(f"**{rank}. {topic}**: missed {n_wrong}/{n_seen} question(s) this round")
-            st.caption(why)
-            if page_path:
-                st.page_link(page_path, label=f"Go to {page_label} →")
+    _render_ranked_topics(miss_counts, seen_counts, "question(s) this round")
+
+
+def all_time_weak_spots(topic_misses: dict, topic_seen: dict) -> None:
+    """Like study_plan(), but ranked over every quiz attempt ever played on this
+    machine (persisted via data/progress_store.py), not just the current round."""
+    if not topic_misses:
+        return
+    st.subheader("📚 Your weak spots across every quiz you've played")
+    st.caption(
+        "Ranked the same way as 'what to study first' above, but pooled across every "
+        "attempt saved on this machine, so a topic you keep missing stays visible even "
+        "after a round where you happened not to be asked about it."
+    )
+    _render_ranked_topics(topic_misses, topic_seen, "question(s) all-time")
