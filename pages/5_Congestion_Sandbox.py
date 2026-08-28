@@ -114,7 +114,7 @@ fig.add_vline(x=K, line=dict(color="#dc2626", dash="dot"))
 fig.update_xaxes(title="Line capacity K (MW)")
 fig.update_yaxes(title="Congestion rent (€/h)")
 fig.update_layout(height=360, margin=dict(t=20))
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width='stretch')
 
 st.caption(
     "Notice the congestion rent is **zero at both extremes** (no interconnection at all, "
@@ -122,6 +122,11 @@ st.caption(
     "middle**: the network operator earns most from moderate, binding scarcity, exactly "
     "as in the lecture's figure from Kirschen."
 )
+
+st.page_link("pages/13_Tariff_Design.py",
+              label="→ Related: how the grid's costs (and this page's congestion rent) reach a retail bill: Tariff Design")
+st.page_link("pages/18_PTDF_Network_Trainer.py",
+              label="→ Related: this page's two nodes generalise to a meshed, many-line network in the PTDF Network Trainer")
 
 with st.expander("💡 Reproduce the lecture's worked numbers"):
     st.markdown(

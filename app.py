@@ -1,5 +1,7 @@
 import streamlit as st
 
+from data import progress_store
+
 st.set_page_config(
     page_title="Electricity Markets Lab",
     page_icon="⚡",
@@ -11,6 +13,32 @@ st.caption(
     "An interactive companion to the Electricity Markets / Energy Economics course "
     "(based on TU Berlin's Energy Economics lecture series)."
 )
+
+progress = progress_store.load()
+if progress:
+    quiz, pp, game = progress.get("quiz", {}), progress.get("practice_problems", {}), progress.get("power_trader", {})
+    with st.container(border=True):
+        st.markdown("#### 💾 Welcome back")
+        bits = []
+        if quiz.get("attempts"):
+            bits.append(f"**Quiz Challenge**: {quiz['attempts']} round(s), best streak "
+                        f"{quiz.get('best_streak', 0)}, best score {quiz.get('best_pct', 0):.0f}%")
+        if pp:
+            n_solved = sum(1 for v in pp.values() if v["score"][0] == v["score"][1])
+            bits.append(f"**Practice Problems**: {n_solved}/5 fully solved")
+        if game.get("games_played"):
+            bits.append(f"**Power Trader Game**: {game['games_played']} game(s), best profit "
+                        f"{game.get('best_profit', 0):,.0f} €, beat the benchmark "
+                        f"{game.get('times_beat_benchmark', 0)}×")
+        for b in bits:
+            st.markdown(f"- {b}")
+        st.caption(
+            "Saved locally to `.streamlit/progress.json` on this machine, not to any account "
+            "or server: nothing here is shared with anyone else running this app elsewhere."
+        )
+        if st.button("🗑️ Reset my progress"):
+            progress_store.reset()
+            st.rerun()
 
 st.markdown(
     """
@@ -48,10 +76,26 @@ with col1:
   and monopoly, and try (and fail) to beat it.
 - **Two-Node Congestion Sandbox**: connect two markets with a limited transmission
   line and watch congestion rent appear.
-- **Transmission Shadow Prices**: reproduces the course's Pyomo/GLPK programming
-  exercise: two generators sharing a line, and what each constraint's shadow price means.
+- **Tariff Design**: build a retail bill from energy, network and tax components, see why
+  flat tariffs aren't cost-reflective, and watch the "utility death spiral" play out.
+- **Renewables Support Schemes**: run one generator's output through a feed-in tariff,
+  market premium, contract for difference and green certificates, and see how each one
+  changes not just revenue but *incentives*.
+- **Transmission Shadow Prices**: an N-generator KKT/shadow-price solver behind a shared
+  line, with every Lagrange multiplier labelled live (generalises the course's 2-generator
+  Pyomo/GLPK exercise).
 - **Multi-Zone Market Simulator**: a real linear-programming market model (à la PyPSA)
   across up to three zones, with variable wind, storage, and price-sensitive demand.
+- **Carbon Market Simulator**: set a Pigouvian carbon tax against a real marginal
+  abatement cost curve, or run a cap-and-trade between two firms and watch the Coase
+  theorem play out live.
+- **Gas Double Marginalisation**: play a pipeline operator pricing gas to a monopolist
+  importer, and see why two monopolies stacked in a supply chain are worse than one.
+- **Hedging Payoff Builder**: build futures, put/call option and swap payoff diagrams for
+  a generator or a consumer, then compare expected profit and risk across a price
+  distribution.
+- **PTDF Network Trainer**: a 3-node meshed network solved with real power-flow physics;
+  propose a trade and check whether it's actually feasible line by line.
         """
     )
 
@@ -68,6 +112,12 @@ with col2:
   sheets (tax incidence, merit order, LCOE, congestion, Hotelling's Rule). Type your
   answer into each part, get instant right/wrong feedback, then hit **New numbers**
   for a fresh version once you've got it.
+- **Capstone Case Study**: one continuous story, following a single fictional country
+  through every stage of the course with the same numbers carried from section to
+  section, three sliders driving the whole thing.
+- **Instructor Mode**: students export a small results file, an instructor uploads
+  however many they collect to see class-wide completion rates and the most commonly
+  missed parts, no login or server required.
         """
     )
 
@@ -91,8 +141,15 @@ If you're brand new to the material, a sensible order is:
 4. **LCOE & Investment Calculator** (how a generator decides whether to get built)
 5. **Power Trader Game** (put it all together under pressure)
 6. **Quiz Challenge** (check what stuck)
-7. **Transmission Shadow Prices** and **Multi-Zone Market Simulator** (once you're
-   comfortable with the ideas, see them solved properly as linear programs)
+7. **Transmission Shadow Prices**, **Multi-Zone Market Simulator** and **PTDF Network
+   Trainer** (once you're comfortable with the ideas, see them solved properly as linear
+   programs and real network physics)
+8. **Tariff Design**, **Renewables Support Schemes**, **Carbon Market Simulator**, **Gas
+   Double Marginalisation** and **Hedging Payoff Builder** (the topics beyond the core
+   supply-and-demand loop: retail pricing, subsidies, externalities, vertical market
+   power, and risk)
+9. **Capstone Case Study** (once every page above makes sense on its own, see them all
+   pull together in one running example)
 
 Have fun, and remember that in real electricity markets, the stakes are usually higher
 than your score here, but the logic is exactly the same.

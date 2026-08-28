@@ -2,8 +2,9 @@ import random
 
 import streamlit as st
 
+from data import progress_store
 from data.quiz_questions import QUESTIONS
-from data.ui_helpers import TOPIC_STUDY_MAP, study_plan
+from data.ui_helpers import TOPIC_STUDY_MAP, all_time_weak_spots, study_plan
 
 st.set_page_config(page_title="Quiz Challenge", page_icon="❓", layout="wide")
 
@@ -33,17 +34,25 @@ def init_quiz():
     st.session_state.quiz_answered = False
     st.session_state.quiz_selected = None
     st.session_state.quiz_log = []
+    st.session_state.quiz_progress_saved = False
 
 
 if "quiz_order" not in st.session_state:
     init_quiz()
+
+saved = progress_store.get("quiz", {})
 
 with st.sidebar:
     st.subheader("Quiz")
     st.write(f"Question **{min(st.session_state.quiz_idx + 1, N_QUESTIONS_PER_ROUND)} / {N_QUESTIONS_PER_ROUND}**")
     st.write(f"Score: **{st.session_state.quiz_score} / {N_QUESTIONS_PER_ROUND}**")
     st.write(f"🔥 Current streak: **{st.session_state.quiz_streak}**")
-    st.write(f"🏅 Best streak: **{st.session_state.quiz_best_streak}**")
+    st.write(f"🏅 Best streak this round: **{st.session_state.quiz_best_streak}**")
+    if saved.get("attempts"):
+        st.caption(
+            f"💾 All-time: {saved['attempts']} round(s) played, best streak ever "
+            f"**{saved.get('best_streak', 0)}**, best score {saved.get('best_pct', 0):.0f}%."
+        )
     if st.button("🔄 Restart quiz"):
         init_quiz()
         st.rerun()
@@ -54,7 +63,31 @@ if st.session_state.quiz_idx >= N_QUESTIONS_PER_ROUND:
     st.header("🏁 Quiz complete!")
     pct = 100 * st.session_state.quiz_score / N_QUESTIONS_PER_ROUND
     st.metric("Final score", f"{st.session_state.quiz_score} / {N_QUESTIONS_PER_ROUND}", f"{pct:.0f}%")
-    st.metric("Best streak", st.session_state.quiz_best_streak)
+    st.metric("Best streak this round", st.session_state.quiz_best_streak)
+
+    if not st.session_state.quiz_progress_saved:
+        topic_misses = dict(saved.get("topic_misses", {}))
+        topic_seen = dict(saved.get("topic_seen", {}))
+        for row in st.session_state.quiz_log:
+            topic_seen[row["topic"]] = topic_seen.get(row["topic"], 0) + 1
+            if not row["correct"]:
+                topic_misses[row["topic"]] = topic_misses.get(row["topic"], 0) + 1
+        progress_store.set_key("quiz", {
+            "attempts": saved.get("attempts", 0) + 1,
+            "best_streak": max(saved.get("best_streak", 0), st.session_state.quiz_best_streak),
+            "best_pct": max(saved.get("best_pct", 0.0), pct),
+            "last_pct": pct,
+            "topic_misses": topic_misses,
+            "topic_seen": topic_seen,
+        })
+        st.session_state.quiz_progress_saved = True
+        saved = progress_store.get("quiz", {})
+
+    if saved.get("attempts", 0) > 1:
+        st.caption(
+            f"💾 Saved. All-time: **{saved['attempts']}** rounds played, best streak ever "
+            f"**{saved.get('best_streak', 0)}**, best score **{saved.get('best_pct', 0):.0f}%**."
+        )
 
     if pct >= 90:
         st.success("🏆 **Outstanding**: that's exam-ready mastery.")
@@ -67,6 +100,9 @@ if st.session_state.quiz_idx >= N_QUESTIONS_PER_ROUND:
 
     st.divider()
     study_plan(st.session_state.quiz_log)
+
+    st.divider()
+    all_time_weak_spots(saved.get("topic_misses", {}), saved.get("topic_seen", {}))
 
     st.divider()
     st.subheader("Review")

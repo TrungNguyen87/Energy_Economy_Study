@@ -2,6 +2,8 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from data import progress_store
+
 st.set_page_config(page_title="Power Trader Game", page_icon="🎮", layout="wide")
 
 st.title("🎮 Power Trader: 10-Round Challenge")
@@ -36,9 +38,12 @@ def init_game():
     st.session_state.cum_profit = 0.0
     st.session_state.cum_benchmark = 0.0
     st.session_state.current_round_data = None
+    st.session_state.game_progress_saved = False
 
 if "round" not in st.session_state:
     init_game()
+
+saved_game = progress_store.get("power_trader", {})
 
 def rng_for_round(round_no):
     return np.random.default_rng(st.session_state.game_seed * 1000 + round_no)
@@ -86,6 +91,12 @@ with st.sidebar:
     st.subheader("Game")
     st.write(f"Round **{min(st.session_state.round, N_ROUNDS)} / {N_ROUNDS}**")
     st.write(f"Cumulative profit: **{st.session_state.cum_profit:.0f} €**")
+    if saved_game.get("games_played"):
+        st.caption(
+            f"💾 All-time: {saved_game['games_played']} game(s) played, best profit ever "
+            f"**{saved_game.get('best_profit', 0):,.0f} €**, beat the benchmark "
+            f"{saved_game.get('times_beat_benchmark', 0)}×."
+        )
     if st.button("🔄 Restart game"):
         init_game()
         st.rerun()
@@ -94,7 +105,7 @@ if st.session_state.round > N_ROUNDS:
     st.balloons()
     st.header("🏁 Game over!")
     hist = pd.DataFrame(st.session_state.history)
-    st.dataframe(hist.round(1), use_container_width=True, hide_index=True)
+    st.dataframe(hist.round(1), width='stretch', hide_index=True)
 
     total_profit = st.session_state.cum_profit
     total_benchmark = st.session_state.cum_benchmark
@@ -106,7 +117,25 @@ if st.session_state.round > N_ROUNDS:
     else:
         ratio = 1.0 if total_profit >= total_benchmark else 0.0
 
-    if total_profit >= total_benchmark - 1e-6:
+    beat_benchmark_now = total_profit >= total_benchmark - 1e-6
+    if not st.session_state.game_progress_saved:
+        progress_store.set_key("power_trader", {
+            "games_played": saved_game.get("games_played", 0) + 1,
+            "best_profit": max(saved_game.get("best_profit", float("-inf")), total_profit),
+            "best_ratio": max(saved_game.get("best_ratio", 0.0), ratio),
+            "times_beat_benchmark": saved_game.get("times_beat_benchmark", 0) + (1 if beat_benchmark_now else 0),
+        })
+        st.session_state.game_progress_saved = True
+        saved_game = progress_store.get("power_trader", {})
+
+    if saved_game.get("games_played", 0) > 1:
+        st.caption(
+            f"💾 Saved. All-time: **{saved_game['games_played']}** games played, best profit "
+            f"ever **{saved_game.get('best_profit', 0):,.0f} €**, beat the benchmark "
+            f"**{saved_game.get('times_beat_benchmark', 0)}×**."
+        )
+
+    if beat_benchmark_now:
         st.success(
             "🏆 **You matched or beat the truthful-bidding benchmark!** In a uniform-price "
             "auction, bidding your true marginal cost is a *weakly dominant strategy* for a "
@@ -138,6 +167,9 @@ formally that a future contract "does not distort real-time incentives" for exac
 reason.
         """
     )
+    st.page_link("pages/17_Hedging_Payoff_Builder.py",
+                  label="→ See that 'futures don't distort real-time incentives' result proved and "
+                        "charted: Hedging Payoff Builder")
     if st.button("🔄 Play again"):
         init_game()
         st.rerun()
@@ -240,4 +272,4 @@ else:
 if st.session_state.history:
     with st.expander("📜 Round-by-round history"):
         st.dataframe(pd.DataFrame(st.session_state.history).round(1),
-                     use_container_width=True, hide_index=True)
+                     width='stretch', hide_index=True)

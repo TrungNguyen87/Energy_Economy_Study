@@ -60,8 +60,8 @@ TOPIC_STUDY_MAP: dict[str, tuple[int, str | None, str, str, int]] = {
         19,
     ),
     "Renewables Support": (
-        8, "pages/3_LCOE_and_Investment.py", "LCOE & Investment Calculator",
-        "Try plugging in a feed-in tariff as your 'expected achieved price' to see how support schemes de-risk investment.",
+        8, "pages/14_Renewables_Support.py", "Renewables Support Schemes",
+        "Compare FIT, market premium, CfD and green certificates on the same generator to see how each changes both revenue and incentives.",
         21,
     ),
     "Resource Management": (
@@ -70,13 +70,13 @@ TOPIC_STUDY_MAP: dict[str, tuple[int, str | None, str, str, int]] = {
         23,
     ),
     "Gas Markets": (
-        10, "pages/0_Study_Guide.py", "Study Guide, topic 11",
-        "No dedicated simulator yet: read the Study Guide section on pipeline economics and double marginalisation.",
+        10, "pages/16_Gas_Double_Marginalisation.py", "Gas Double Marginalisation",
+        "Play the pipeline operator and see why two monopolies stacked in a supply chain are worse than one.",
         24,
     ),
     "Carbon Markets": (
-        11, "pages/1_Merit_Order_Simulator.py", "Merit Order Simulator (CO₂ price slider)",
-        "Use the CO₂ price slider there to see how carbon pricing reshuffles the merit order.",
+        11, "pages/15_Carbon_Market_Simulator.py", "Carbon Market Simulator",
+        "Set a carbon tax or run a cap-and-trade between two firms to see how each instrument prices emissions.",
         26,
     ),
     "The Future": (
@@ -87,18 +87,24 @@ TOPIC_STUDY_MAP: dict[str, tuple[int, str | None, str, str, int]] = {
 }
 
 
-def graded_check(rows: list[tuple[str, float | None, float, str]], tol_pct: float = 3.0) -> tuple[int, int]:
+def graded_check(
+    rows: list[tuple[str, float | None, float, str]], tol_pct: float = 3.0
+) -> tuple[int, int, list[str]]:
     """Render pass/fail feedback for a set of (label, student_value, correct_value, unit) rows.
 
     Used by the Practice Problems page to auto-grade a guided answer box against a value
     computed live from the problem's current (possibly randomised) parameters. A tolerance
     of a few percent absorbs rounding in the student's own arithmetic without being so loose
-    that a wrong method still passes.
+    that a wrong method still passes. Returns (n_correct, n_total, wrong_labels): labels are
+    static part descriptions (e.g. "a) Q*"), stable across randomised replays, so Instructor
+    Mode can aggregate "which part gets missed most" across many students' saved results.
     """
     n_correct = 0
+    wrong_labels: list[str] = []
     for label, student, correct, unit in rows:
         if student is None:
             st.warning(f"◻️ **{label}**: no answer entered. (correct: {correct:.2f}{unit})")
+            wrong_labels.append(label)
             continue
         tol = max(abs(correct) * tol_pct / 100, 0.05)
         if abs(student - correct) <= tol:
@@ -106,7 +112,8 @@ def graded_check(rows: list[tuple[str, float | None, float, str]], tol_pct: floa
             st.success(f"✅ **{label}**: {student:g}{unit} — correct.")
         else:
             st.error(f"❌ **{label}**: you said {student:g}{unit}, correct is **{correct:.2f}{unit}**.")
-    return n_correct, len(rows)
+            wrong_labels.append(label)
+    return n_correct, len(rows), wrong_labels
 
 
 def equation(latex: str, symbols: dict[str, str] | None = None, key: str | None = None) -> None:
@@ -125,6 +132,25 @@ def equation(latex: str, symbols: dict[str, str] | None = None, key: str | None 
                 for sym, desc in chunk:
                     label = ", ".join(f"${part.strip()}$" for part in sym.split(","))
                     st.markdown(f"&nbsp;&nbsp;**{label}**: {desc}", unsafe_allow_html=True)
+
+
+def _render_ranked_topics(miss_counts: dict, seen_counts: dict, unit: str) -> None:
+    """Shared renderer behind study_plan() and all_time_weak_spots(): rank topics by
+    misses (ties broken by the course's own topic order), and link each to its page."""
+    ranked = sorted(
+        miss_counts.items(),
+        key=lambda kv: (-kv[1], TOPIC_STUDY_MAP.get(kv[0], (99, None, "", "", 0))[0]),
+    )
+    for rank, (topic, n_wrong) in enumerate(ranked, start=1):
+        priority, page_path, page_label, why, _guide_page = TOPIC_STUDY_MAP.get(
+            topic, (99, None, "Course notes", "Review the lecture material for this topic.", 0)
+        )
+        n_seen = seen_counts[topic]
+        with st.container(border=True):
+            st.markdown(f"**{rank}. {topic}**: missed {n_wrong}/{n_seen} {unit}")
+            st.caption(why)
+            if page_path:
+                st.page_link(page_path, label=f"Go to {page_label} →")
 
 
 def study_plan(quiz_log: list[dict]) -> None:
@@ -149,23 +175,23 @@ def study_plan(quiz_log: list[dict]) -> None:
                     "shuffle to keep it up.")
         return
 
-    ranked = sorted(
-        miss_counts.items(),
-        key=lambda kv: (-kv[1], TOPIC_STUDY_MAP.get(kv[0], (99, None, "", "", 0))[0]),
-    )
-
     st.subheader("📚 What to study first")
     st.caption(
         "Ranked by how many of these you missed, then by the order the course builds on "
         "itself: fix the earliest foundation first, since later topics lean on it."
     )
-    for rank, (topic, n_wrong) in enumerate(ranked, start=1):
-        priority, page_path, page_label, why, _guide_page = TOPIC_STUDY_MAP.get(
-            topic, (99, None, "Course notes", "Review the lecture material for this topic.", 0)
-        )
-        n_seen = seen_counts[topic]
-        with st.container(border=True):
-            st.markdown(f"**{rank}. {topic}**: missed {n_wrong}/{n_seen} question(s) this round")
-            st.caption(why)
-            if page_path:
-                st.page_link(page_path, label=f"Go to {page_label} →")
+    _render_ranked_topics(miss_counts, seen_counts, "question(s) this round")
+
+
+def all_time_weak_spots(topic_misses: dict, topic_seen: dict) -> None:
+    """Like study_plan(), but ranked over every quiz attempt ever played on this
+    machine (persisted via data/progress_store.py), not just the current round."""
+    if not topic_misses:
+        return
+    st.subheader("📚 Your weak spots across every quiz you've played")
+    st.caption(
+        "Ranked the same way as 'what to study first' above, but pooled across every "
+        "attempt saved on this machine, so a topic you keep missing stays visible even "
+        "after a round where you happened not to be asked about it."
+    )
+    _render_ranked_topics(topic_misses, topic_seen, "question(s) all-time")

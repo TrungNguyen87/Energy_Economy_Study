@@ -92,7 +92,7 @@ fig.add_trace(go.Scatter(x=[q1_star], y=[q2_star], mode="markers", name="Nash eq
 fig.update_xaxes(title="q₁ (Firm 1's output)", range=[0, q_max])
 fig.update_yaxes(title="q₂ (Firm 2's output)", range=[0, q_max])
 fig.update_layout(height=440, legend=dict(orientation="h", y=-0.2), margin=dict(t=20))
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width='stretch')
 
 if infeasible:
     st.warning(
@@ -136,7 +136,7 @@ if not infeasible:
 fig2.update_xaxes(title="Your output q₁ (MW)")
 fig2.update_yaxes(title="Your profit (€)")
 fig2.update_layout(height=340, margin=dict(t=20), showlegend=False)
-st.plotly_chart(fig2, use_container_width=True)
+st.plotly_chart(fig2, width='stretch')
 
 pm1, pm2, pm3 = st.columns(3)
 pm1.metric("Firm 2's output (fixed at q₂*)", f"{q2_star:.1f} MW")
@@ -192,12 +192,13 @@ else:
                                marker=dict(size=12, color="#dc2626"), line=dict(color="#dc2626", width=2),
                                yaxis="y2"))
     fig3.update_layout(
-        height=380, margin=dict(t=30),
+        height=420, margin=dict(t=30, b=90),
         yaxis=dict(title="Quantity Q (MW)"),
         yaxis2=dict(title="Price (€/MWh)", overlaying="y", side="right"),
-        legend=dict(orientation="h", y=-0.15),
+        xaxis=dict(tickangle=-20),
+        legend=dict(orientation="h", y=-0.2),
     )
-    st.plotly_chart(fig3, use_container_width=True)
+    st.plotly_chart(fig3, width='stretch')
 
     st.markdown(
         f"""

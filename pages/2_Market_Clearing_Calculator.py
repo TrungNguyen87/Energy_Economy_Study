@@ -200,7 +200,7 @@ with left:
     fig.update_xaxes(title="Quantity Q", range=[0, Qmax])
     fig.update_yaxes(title="Price p (€)", range=[0, max(aD, aS + bS * Qmax) * 1.05])
     fig.update_layout(height=460, legend=dict(orientation="h", y=-0.2))
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width='stretch')
 
 with right:
     st.subheader("Results")
