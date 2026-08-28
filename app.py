@@ -48,10 +48,26 @@ with col1:
   and monopoly, and try (and fail) to beat it.
 - **Two-Node Congestion Sandbox**: connect two markets with a limited transmission
   line and watch congestion rent appear.
-- **Transmission Shadow Prices**: reproduces the course's Pyomo/GLPK programming
-  exercise: two generators sharing a line, and what each constraint's shadow price means.
+- **Tariff Design**: build a retail bill from energy, network and tax components, see why
+  flat tariffs aren't cost-reflective, and watch the "utility death spiral" play out.
+- **Renewables Support Schemes**: run one generator's output through a feed-in tariff,
+  market premium, contract for difference and green certificates, and see how each one
+  changes not just revenue but *incentives*.
+- **Transmission Shadow Prices**: an N-generator KKT/shadow-price solver behind a shared
+  line, with every Lagrange multiplier labelled live (generalises the course's 2-generator
+  Pyomo/GLPK exercise).
 - **Multi-Zone Market Simulator**: a real linear-programming market model (à la PyPSA)
   across up to three zones, with variable wind, storage, and price-sensitive demand.
+- **Carbon Market Simulator**: set a Pigouvian carbon tax against a real marginal
+  abatement cost curve, or run a cap-and-trade between two firms and watch the Coase
+  theorem play out live.
+- **Gas Double Marginalisation**: play a pipeline operator pricing gas to a monopolist
+  importer, and see why two monopolies stacked in a supply chain are worse than one.
+- **Hedging Payoff Builder**: build futures, put/call option and swap payoff diagrams for
+  a generator or a consumer, then compare expected profit and risk across a price
+  distribution.
+- **PTDF Network Trainer**: a 3-node meshed network solved with real power-flow physics;
+  propose a trade and check whether it's actually feasible line by line.
         """
     )
 
@@ -91,8 +107,13 @@ If you're brand new to the material, a sensible order is:
 4. **LCOE & Investment Calculator** (how a generator decides whether to get built)
 5. **Power Trader Game** (put it all together under pressure)
 6. **Quiz Challenge** (check what stuck)
-7. **Transmission Shadow Prices** and **Multi-Zone Market Simulator** (once you're
-   comfortable with the ideas, see them solved properly as linear programs)
+7. **Transmission Shadow Prices**, **Multi-Zone Market Simulator** and **PTDF Network
+   Trainer** (once you're comfortable with the ideas, see them solved properly as linear
+   programs and real network physics)
+8. **Tariff Design**, **Renewables Support Schemes**, **Carbon Market Simulator**, **Gas
+   Double Marginalisation** and **Hedging Payoff Builder** (the topics beyond the core
+   supply-and-demand loop: retail pricing, subsidies, externalities, vertical market
+   power, and risk)
 
 Have fun, and remember that in real electricity markets, the stakes are usually higher
 than your score here, but the logic is exactly the same.

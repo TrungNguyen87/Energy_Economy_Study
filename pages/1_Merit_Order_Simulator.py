@@ -343,6 +343,9 @@ with t3:
             "so no plant is marginal. There is no market price in this state, only rationing."
         )
 
+st.page_link("pages/15_Carbon_Market_Simulator.py",
+              label="→ Related: see how the CO₂ price on this page might get set in the first place: Carbon Market Simulator")
+
 with st.expander("💡 What should I notice? (click to reveal hints)"):
     st.markdown(
         """

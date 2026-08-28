@@ -138,6 +138,9 @@ formally that a future contract "does not distort real-time incentives" for exac
 reason.
         """
     )
+    st.page_link("pages/17_Hedging_Payoff_Builder.py",
+                  label="→ See that 'futures don't distort real-time incentives' result proved and "
+                        "charted: Hedging Payoff Builder")
     if st.button("🔄 Play again"):
         init_game()
         st.rerun()

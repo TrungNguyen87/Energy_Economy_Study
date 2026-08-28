@@ -59,7 +59,10 @@ with c2:
 with c3:
     st.subheader("Finance & revenue")
     hurdle_rate = st.slider("Hurdle rate / WACC, r (%)", 0.0, 20.0, 5.0, 0.25) / 100
-    market_price = st.number_input("Expected achieved price / FIT (€/MWh)", value=90.0, step=5.0)
+    market_price = st.number_input("Expected achieved price / FIT (€/MWh)", value=90.0, step=5.0,
+                                     help="A flat stand-in for whatever support scheme applies. See the "
+                                          "Renewables Support Schemes page for FIT vs. premium vs. CfD "
+                                          "vs. green certificates, hour by hour.")
 
 I0 = capex_per_kw * capacity_kw          # €
 B = fom_per_kw * capacity_kw             # €/a
@@ -261,3 +264,7 @@ st.dataframe(ref, use_container_width=True, hide_index=True)
 st.caption("Source: DIW Data Documentation (2013), as used in the lecture slides. Try plugging these "
            "into the calculator above with realistic full-load hours to reproduce LCOE crossing points "
            "from the screening-curve lecture.")
+
+st.page_link("pages/14_Renewables_Support.py",
+              label="→ Related: unpack the 'expected achieved price / FIT' field above into FIT vs. "
+                    "premium vs. CfD vs. green certificates: Renewables Support Schemes")

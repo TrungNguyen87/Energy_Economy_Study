@@ -1,0 +1,170 @@
+# Changelog
+
+All notable changes to the Electricity Markets Lab are recorded here. This file is the
+first thing to read at the start of a working session: it is the running record of what
+has been built, what is in progress, and what is planned next.
+
+The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+This project has no versioned releases; entries are grouped by date (`YYYY-MM-DD`).
+
+## [Unreleased]
+
+### Planned
+
+The authoritative plan is **`ROADMAP.md`**. As of 2026-08-28, **Q1, Q2 and Q3 are all
+complete**: every ee-25 lecture topic except Energy Balances now has a dedicated
+interactive page or is intentionally guide-only (Introduction, The Future). **Q4
+(Retention & polish)** is the active quarter:
+
+- Persist quiz/practice/game progress across restarts (local file or lightweight account)
+- Mobile pass on multi-column layouts (equation triptychs, wide data editors)
+- Instructor mode: assign a problem set, see common wrong answers across a class
+- Full-course capstone mixing every simulator's numbers into one long-form case study
+- Lower-priority carryover from Q1: roll `graded_check()` out to the LCOE and Congestion
+  pages' own "try this" boxes
+
+### In progress
+
+- _Nothing yet — awaiting direction on which Q4 item to start._
+
+## 2026-08-28
+
+### Added
+
+- **Tariff Design** (`pages/13_Tariff_Design.py`, closes Q1): a retail-bill cost-stack
+  builder, a flat-vs-time-of-use cross-subsidy comparison (steady vs. peaky consumer),
+  and a numeric "utility death spiral" model (network charge per kWh rising as
+  market-wide self-consumption grows). Cross-linked from Congestion Sandbox and Merit
+  Order. No lecture formula existed for any of this (a qualitative/policy topic in the
+  source deck); all three models are original, built to operationalise the lecture's
+  stated principles (cost-reflectiveness, the death spiral).
+- **Renewables Support Schemes** (`pages/14_Renewables_Support.py`, Q2): one generator's
+  hour-by-hour output run through a feed-in tariff, German-style market premium, contract
+  for difference and green certificates, using the lecture's own market-value formula.
+  Surfaced that FIT and CfD revenue are numerically identical here (`K·G`), now called
+  out explicitly as an operational-not-financial distinction rather than left unexplained.
+  `TOPIC_STUDY_MAP`'s "Renewables Support" entry now points here instead of reusing the
+  LCOE page's price field.
+- **Carbon Market Simulator** (`pages/15_Carbon_Market_Simulator.py`, Q3): the lecture's
+  own three-option marginal-abatement-cost worked example driven by a tax slider
+  (verified: reproduces the lecture's own implied adoption thresholds at €10/100/200 per
+  tCO₂ exactly), plus a two-firm cap-and-trade model whose total cost is verified
+  invariant to the initial permit allocation split (the Coase theorem, live).
+  `TOPIC_STUDY_MAP`'s "Carbon Markets" entry now points here.
+- **Gas Double Marginalisation** (`pages/16_Gas_Double_Marginalisation.py`, Q3): the
+  lecture's two-stage monopoly-importer/monopoly-pipeline game, a "play the producer"
+  panel (mirroring Cournot's "play firm 1"), and a three-way welfare comparison (perfect
+  competition / cooperative single monopoly / non-cooperative double marginalisation).
+  `TOPIC_STUDY_MAP`'s "Gas Markets" entry now points here instead of the Study Guide.
+- **Hedging Payoff Builder** (`pages/17_Hedging_Payoff_Builder.py`, Q3): futures and
+  put/call option payoff diagrams for a generator or consumer position, built from the
+  lecture's own P&L formulas, plus an expected-value/risk (variance) comparison across
+  user-set price scenarios.
+- **PTDF Network Trainer** (`pages/18_PTDF_Network_Trainer.py`, Q3): a general N-bus PTDF
+  calculator (derived from line susceptances via the bus admittance matrix, not
+  hard-coded), defaulted to and verified against the FIAS course's 3rd Exercise Sheet's
+  exact 3-node network and its given PTDF matrix. Lets you set net injections per bus and
+  checks every line's thermal feasibility live.
+
+### Changed
+
+- **Generalised Transmission Shadow Prices** (`pages/9_Transmission_Shadow_Prices.py`,
+  Q3): the fixed 2-generator example is now an editable N-generator fleet table (`st.
+  data_editor`), with a new explicit KKT-conditions section (stationarity, complementary
+  slackness, μᵢ and λ labelled per generator, numerically checked). The original
+  2-generator numbers stay as the default fleet, and the "verified against the notebook"
+  box still passes unchanged (re-verified: q₁=300, q₂=700, profit=€14,500, λ=€13, μ₁=€5,
+  μ₂=€0).
+- Added cross-link `page_link`s between related pages: Congestion Sandbox → Tariff Design
+  & PTDF Network Trainer; Merit Order → Carbon Market Simulator; LCOE → Renewables
+  Support Schemes; Power Trader Game → Hedging Payoff Builder (this last one also backs a
+  claim the page had been making — "futures don't distort real-time incentives" — that
+  had no supporting page to link to before today).
+- `README.md` and `app.py`: page list, suggested learning order, project structure and
+  Sources & credits (added the FIAS 3rd Exercise Sheet, used by the PTDF page) updated
+  for all six additions above.
+
+### Verified
+
+- All 19 pages (13 pre-existing + 6 new) smoke-tested via Streamlit's `AppTest` harness
+  through the real multipage `app.py` entry point (individual-file `AppTest` runs
+  understate `st.page_link` support outside that context and were not used as the final
+  check). Every new page's core formulas were additionally checked against a hand
+  computation or the source lecture/exercise's own worked answer before shipping (see
+  the `ROADMAP.md` "Shipped so far" entries for the specific numbers each one reproduces).
+
+## 2026-08-27
+
+### Added
+
+- **Cournot Duopoly simulator** (`pages/12_Cournot_Duopoly.py`): two generators choosing
+  quantity, reaction-function chart, a "play firm 1" panel, and a
+  competition / Cournot / monopoly welfare comparison. Caught and fixed a real game-theory
+  bug while screenshotting it: the first version let firm 2 dynamically best-respond to
+  firm 1, which actually computes the **Stackelberg leader** quantity (peaking at 800 MW)
+  rather than proving Nash-equilibrium optimality (533 MW). Fixed by holding firm 2 at its
+  fixed simultaneous-equilibrium output; the Stackelberg distinction is now an explanatory
+  aside instead of a silent error.
+- **Beginner's Study Guide page** (`pages/0_Study_Guide.py`, first in the nav): embeds
+  `assets/electricity_markets_primer.pdf`, rendered page-by-page via `pypdfium2` (Chrome's
+  built-in PDF viewer doesn't activate inside Streamlit's sandboxed component iframe —
+  confirmed standalone vs. inside Streamlit across headless and headed Chrome, hence
+  images instead), jumpable by topic, with a "where to practice each idea" grid linking
+  all 13 course topics to their matching simulator.
+- **Screening Curves & Generation Mix** (`pages/11_Screening_Curves.py`): technology
+  annual-cost curves against full-load hours, switch-over utilisation levels, and the
+  optimal mix read off an approximated load duration curve. Cross-linked from the LCOE
+  page. Caught and fixed a capacity-stacking bug: baseload capacity was floored at
+  "minimum demand" instead of zero, undercounting total built capacity by 30 GW against an
+  80 GW peak.
+- `data/ui_helpers.py`: shared `TOPIC_STUDY_MAP`, `equation()` renderer, `graded_check()`
+  and `study_plan()` helpers, so the Study Guide and Quiz remediation share one source of
+  truth.
+
+### Changed
+
+- Rebuilt **Practice Problems** (`pages/8_Practice_Problems.py`): per-part answer boxes,
+  instant grading against values computed from the problem's current numbers (not
+  hardcoded), "New numbers" randomised replay, and expandable worked solutions. Verified
+  with Streamlit's `AppTest` harness plus a headless-browser pass; grading math
+  cross-checked by hand against the original solutions.
+- Normalised line endings to CRLF across the repo.
+- Cleared remaining en-dashes / dash punctuation from prose.
+
+### Fixed
+
+- README's "Sources & credits" section added: both lecture series, correct authors,
+  institutions, and CC licences, with a note that source PDFs/LaTeX aren't redistributed.
+- Landing page and README no longer claim Practice Problems content that was never built
+  (Cournot, KKT, hedging). Quiz question count corrected: 55 → 62 (the bank had grown past
+  the hardcoded copy).
+- Quiz remediation for Introduction, Energy Balances, Gas Markets and The Future now links
+  to the Study Guide instead of "review the lecture slides" (never shipped). Also fixed a
+  pre-existing bug: `TOPIC_STUDY_MAP`'s study-priority ordering didn't match the course's
+  actual sequence — Energy Balances (lecture 2) was ranked 10th of 12, so the quiz's "what
+  to study first" list could recommend it dead last.
+
+## 2026-08-25
+
+### Changed
+
+- Wired every displayed equation to its page's controls so formulas update live.
+- Added worked solutions throughout.
+
+## 2026-08-24
+
+### Added
+
+- Initial app: landing page plus Merit Order Simulator, Market Clearing Calculator,
+  LCOE & Investment, Elasticity Explorer, Congestion Sandbox, Power Trader Game,
+  Quiz Challenge.
+- **Transmission Shadow Prices** (`pages/9_Transmission_Shadow_Prices.py`): the course's
+  Pyomo/GLPK exercise reimplemented as an interactive LP.
+- **Multi-Zone Market Simulator** (`pages/10_Multi_Zone_Market_Simulator.py`) plus
+  `data/dispatch_engine.py`: a scipy `linprog` economic-dispatch engine reproducing
+  PyPSA's "Simple Electricity Market Examples".
+
+### Fixed
+
+- Broken equation rendering (multiple `$$...$$` blocks in one `st.markdown` collapsing
+  into a single formula); simulators made more interactive.

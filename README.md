@@ -24,7 +24,9 @@ lecture series by **Prof. Tom Brown**:
   licensed under
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) unless otherwise stated
   in the original slides. The `9_Transmission_Shadow_Prices.py` page reproduces this
-  course's `em_course-Exercises_2.ipynb` Pyomo/GLPK programming exercise.
+  course's `em_course-Exercises_2.ipynb` Pyomo/GLPK programming exercise; the
+  `18_PTDF_Network_Trainer.py` page reproduces the 3-node network, reactances, line
+  capacities and worked PTDF matrix from this course's 3rd Exercise Sheet (Exercise 3).
 
 The source lecture slides and exercise sheets themselves are **not redistributed in this
 repository** (see `.gitignore`): this app reimplements the underlying models and questions
@@ -44,7 +46,9 @@ credited again in that section below.
 
 - `0_Study_Guide.py`: the Beginner's Study Guide, embedded and jumpable by topic, with a
   "where to practice each idea" grid linking every one of its 13 topics to the matching
-  simulator (or, for the four topics without one yet, back to the guide itself).
+  simulator (Introduction, Energy Balances and The Future have no numbers to interact
+  with and stay linked back to the guide itself; every other topic now has a dedicated
+  page).
 
 **Simulators: build intuition**
 
@@ -64,6 +68,21 @@ credited again in that section below.
   beat the Nash equilibrium, and a competition/Cournot/monopoly welfare comparison.
 - `5_Congestion_Sandbox.py`: connect two regional markets with a limited transmission
   line and watch congestion rent appear as capacity is squeezed.
+- `13_Tariff_Design.py`: build a retail bill from wholesale energy, network charges and
+  taxes/levies, see why a flat per-kWh tariff isn't cost-reflective against a peaky vs. a
+  steady consumer, and watch the "utility death spiral" emerge as self-consumption rises.
+- `14_Renewables_Support.py`: run one generator's hour-by-hour output through a feed-in
+  tariff, a German-style market premium, a contract for difference and green certificates,
+  and see how each scheme changes not just revenue but the incentive to chase high prices.
+- `15_Carbon_Market_Simulator.py`: set a Pigouvian carbon tax against a real three-option
+  marginal abatement cost curve, or run a cap-and-trade between two firms with different
+  MAC curves and watch the Coase theorem hold regardless of the initial allocation.
+- `16_Gas_Double_Marginalisation.py`: play a pipeline operator pricing gas to a
+  monopolist importer; see why two independent monopolies stacked in a supply chain earn
+  less, combined, than if they'd simply cooperated, and charge consumers more.
+- `17_Hedging_Payoff_Builder.py`: build futures, put/call option and swap payoff diagrams
+  for a generator or a consumer, then compare expected profit and risk (variance) across
+  a set of price scenarios.
 
 **Play: learn by doing**
 
@@ -83,8 +102,12 @@ credited again in that section below.
 
 - `9_Transmission_Shadow_Prices.py`: reproduces the course's `em_course-Exercises_2.ipynb`
   programming exercise (two generators sharing a transmission line, solved with Pyomo/GLPK
-  in the original notebook) as an interactive linear program, with every constraint's
-  shadow price explained.
+  in the original notebook) as an interactive linear program, generalised to any number of
+  generators, with every constraint's KKT multiplier (shadow price) explained.
+- `18_PTDF_Network_Trainer.py`: reproduces the FIAS course's 3rd Exercise Sheet (a 3-node
+  meshed network with given reactances, line capacities and a worked Power Transfer
+  Distribution Factor matrix): propose net injections at each bus and check line-by-line
+  thermal feasibility from real power-flow physics, not just a simple two-node model.
 - `10_Multi_Zone_Market_Simulator.py`: reproduces PyPSA's ["Simple Electricity Market
   Examples"](https://docs.pypsa.org/stable/examples/simple-electricity-market-examples/)
   (a 3-zone Southern African power pool model): merit order, transmission-constrained
@@ -114,9 +137,13 @@ navigate between pages.
 6. **Practice Problems**: pen-and-paper reps on the numbers above
 7. **Power Trader Game**: put it all together under pressure
 8. **Quiz Challenge**: check what stuck
-9. **Transmission Shadow Prices** and **Multi-Zone Market Simulator**, once the intuition
-   is solid, see the same ideas solved properly as linear programs, with real shadow
-   prices and nodal pricing
+9. **Transmission Shadow Prices**, **Multi-Zone Market Simulator** and **PTDF Network
+   Trainer**, once the intuition is solid, see the same ideas solved properly as linear
+   programs and real network physics, with shadow prices, nodal pricing and feasibility
+10. **Tariff Design**, **Renewables Support Schemes**, **Carbon Market Simulator**, **Gas
+    Double Marginalisation** and **Hedging Payoff Builder**: the topics beyond the core
+    supply-and-demand loop, retail pricing, subsidies, externalities, vertical market
+    power, and risk management
 
 ## Project structure
 
@@ -130,6 +157,8 @@ electricity-markets-lab/
 │   ├── quiz_questions.py               # question bank for the Quiz Challenge
 │   ├── ui_helpers.py                   # shared equation rendering, grading + study-plan logic
 │   └── dispatch_engine.py              # small LP economic-dispatch engine (scipy-based)
+├── CHANGELOG.md                        # running log of what's shipped, in progress, planned
+├── ROADMAP.md                          # the development plan this changelog works from
 ├── requirements.txt
 └── .streamlit/config.toml              # theme
 ```

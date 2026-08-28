@@ -60,8 +60,8 @@ TOPIC_STUDY_MAP: dict[str, tuple[int, str | None, str, str, int]] = {
         19,
     ),
     "Renewables Support": (
-        8, "pages/3_LCOE_and_Investment.py", "LCOE & Investment Calculator",
-        "Try plugging in a feed-in tariff as your 'expected achieved price' to see how support schemes de-risk investment.",
+        8, "pages/14_Renewables_Support.py", "Renewables Support Schemes",
+        "Compare FIT, market premium, CfD and green certificates on the same generator to see how each changes both revenue and incentives.",
         21,
     ),
     "Resource Management": (
@@ -70,13 +70,13 @@ TOPIC_STUDY_MAP: dict[str, tuple[int, str | None, str, str, int]] = {
         23,
     ),
     "Gas Markets": (
-        10, "pages/0_Study_Guide.py", "Study Guide, topic 11",
-        "No dedicated simulator yet: read the Study Guide section on pipeline economics and double marginalisation.",
+        10, "pages/16_Gas_Double_Marginalisation.py", "Gas Double Marginalisation",
+        "Play the pipeline operator and see why two monopolies stacked in a supply chain are worse than one.",
         24,
     ),
     "Carbon Markets": (
-        11, "pages/1_Merit_Order_Simulator.py", "Merit Order Simulator (CO₂ price slider)",
-        "Use the CO₂ price slider there to see how carbon pricing reshuffles the merit order.",
+        11, "pages/15_Carbon_Market_Simulator.py", "Carbon Market Simulator",
+        "Set a carbon tax or run a cap-and-trade between two firms to see how each instrument prices emissions.",
         26,
     ),
     "The Future": (
