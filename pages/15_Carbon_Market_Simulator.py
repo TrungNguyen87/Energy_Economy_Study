@@ -83,7 +83,7 @@ fig.add_hline(y=0, line=dict(color="#94a3b8", width=1))
 fig.update_xaxes(title="Cumulative abatement (tCO₂/a), cheapest option first")
 fig.update_yaxes(title="Marginal abatement cost (€/tCO₂)")
 fig.update_layout(height=380, margin=dict(t=30))
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width='stretch')
 
 m1, m2, m3, m4 = st.columns(4)
 m1.metric("Options adopted", f"{len(adopted)} of 3")
@@ -162,7 +162,7 @@ fig2.add_hline(y=price, line=dict(color="#111827", dash="dot"),
 fig2.update_xaxes(title="Abatement (tCO₂/a)")
 fig2.update_yaxes(title="Marginal abatement cost (€/tCO₂)")
 fig2.update_layout(height=400, margin=dict(t=20), legend=dict(orientation="h", y=-0.25))
-st.plotly_chart(fig2, use_container_width=True)
+st.plotly_chart(fig2, width='stretch')
 
 m1, m2, m3, m4 = st.columns(4)
 m1.metric("Traded volume δ", f"{delta:,.0f} t")

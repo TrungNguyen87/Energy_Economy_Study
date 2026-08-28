@@ -62,7 +62,7 @@ with left:
     st.subheader("1. Your candidate technologies")
     st.caption("Same cost structure as the LCOE page: edit freely, add or remove rows.")
     edited = st.data_editor(
-        st.session_state.screening_techs, num_rows="dynamic", use_container_width=True, key="tech_editor",
+        st.session_state.screening_techs, num_rows="dynamic", width='stretch', key="tech_editor",
     )
     st.session_state.screening_techs = edited
 
@@ -117,7 +117,7 @@ with right:
     fig.update_xaxes(title="Full-load hours (h/a)", range=[0, 8760])
     fig.update_yaxes(title="Annual cost (€/kW/a)")
     fig.update_layout(height=440, legend=dict(orientation="h", y=-0.2), margin=dict(t=20))
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width='stretch')
 
     st.markdown("**Who wins which utilisation band:**")
     band_cols = st.columns(len(segments)) if len(segments) <= 5 else [st.container()] * 1
@@ -189,10 +189,10 @@ for tech_name, flh_start, flh_end in segments:
 fig2.update_xaxes(title="Hours of the year, sorted busiest first")
 fig2.update_yaxes(title="Demand (GW)", range=[0, peak * 1.05])
 fig2.update_layout(height=380, margin=dict(t=20))
-st.plotly_chart(fig2, use_container_width=True)
+st.plotly_chart(fig2, width='stretch')
 
 cap_df = pd.DataFrame(capacities, columns=["Technology", "Suggested capacity (GW)"])
-st.dataframe(cap_df.round(2), use_container_width=True, hide_index=True)
+st.dataframe(cap_df.round(2), width='stretch', hide_index=True)
 st.caption(
     f"Total capacity built: {sum(c for _, c in capacities):.1f} GW, matching the {peak:.0f} GW "
     "peak exactly: this simple model has zero reserve margin by construction. Real systems "

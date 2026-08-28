@@ -110,7 +110,7 @@ fig1.add_annotation(x=p_imp_star, y=max(producer_profits) * 1.05, text="p*ᵢₘ
 fig1.update_xaxes(title="Import price p_imp (€/MWh)")
 fig1.update_yaxes(title="Producer's profit (€)")
 fig1.update_layout(height=340, margin=dict(t=20), showlegend=False)
-st.plotly_chart(fig1, use_container_width=True)
+st.plotly_chart(fig1, width='stretch')
 
 pm1, pm2, pm3 = st.columns(3)
 pm1.metric("Importer's response Q*(p_imp)", f"{Q_play:.1f} MW")
@@ -149,12 +149,13 @@ fig2.add_trace(go.Scatter(x=names, y=[r[2] for r in rows], name="Retail price", 
                            marker=dict(size=12, color="#dc2626"), line=dict(color="#dc2626", width=2),
                            yaxis="y2"))
 fig2.update_layout(
-    height=380, margin=dict(t=30),
+    height=420, margin=dict(t=30, b=90),
     yaxis=dict(title="Quantity Q (MW)"),
     yaxis2=dict(title="Retail price (€/MWh)", overlaying="y", side="right"),
-    legend=dict(orientation="h", y=-0.15),
+    xaxis=dict(tickangle=-20),
+    legend=dict(orientation="h", y=-0.2),
 )
-st.plotly_chart(fig2, use_container_width=True)
+st.plotly_chart(fig2, width='stretch')
 
 st.markdown(
     "| Market structure | Quantity | Retail price | Combined monopoly profit | Consumer surplus |\n"

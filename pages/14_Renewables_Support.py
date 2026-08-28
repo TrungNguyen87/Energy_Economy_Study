@@ -82,7 +82,7 @@ fig_day.update_layout(
     yaxis2=dict(title="Price (€/MWh)", overlaying="y", side="right"),
     legend=dict(orientation="h", y=-0.25),
 )
-st.plotly_chart(fig_day, use_container_width=True)
+st.plotly_chart(fig_day, width='stretch')
 
 m1, m2 = st.columns(2)
 m1.metric("Reference market value, MV", f"€{MV_reference:.1f}/MWh")
@@ -132,8 +132,9 @@ fig_rev = go.Figure(go.Bar(
     marker_color=["#94a3b8", "#2563eb", "#f59e0b", "#7c3aed", "#16a34a"],
     text=[f"€{v:,.0f}" for v in revenue.values()], textposition="outside",
 ))
-fig_rev.update_layout(height=380, margin=dict(t=20), yaxis_title="Revenue over the day (€)")
-st.plotly_chart(fig_rev, use_container_width=True)
+fig_rev.update_layout(height=420, margin=dict(t=20, b=90), yaxis_title="Revenue over the day (€)",
+                       xaxis=dict(tickangle=-30))
+st.plotly_chart(fig_rev, width='stretch')
 
 st.markdown(
     f"""

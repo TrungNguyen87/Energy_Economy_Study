@@ -83,7 +83,7 @@ fig1.add_hline(y=0, line=dict(color="#111827", width=1))
 fig1.update_xaxes(title="Spot price at delivery, P (€/MWh)")
 fig1.update_yaxes(title="Profit (€)")
 fig1.update_layout(height=380, margin=dict(t=20), legend=dict(orientation="h", y=-0.2))
-st.plotly_chart(fig1, use_container_width=True)
+st.plotly_chart(fig1, width='stretch')
 
 if abs(X_hedge - Y) < 1e-9:
     locked = (F_price - ref_cost) * Y if is_generator else (ref_cost - F_price) * Y
@@ -146,7 +146,7 @@ fig2.add_hline(y=0, line=dict(color="#111827", width=1))
 fig2.update_xaxes(title="Spot price at delivery, P (€/MWh)")
 fig2.update_yaxes(title="Profit (€)")
 fig2.update_layout(height=380, margin=dict(t=20), legend=dict(orientation="h", y=-0.2))
-st.plotly_chart(fig2, use_container_width=True)
+st.plotly_chart(fig2, width='stretch')
 
 floor_or_ceiling = (K_strike - ref_cost - premium) * Y if is_generator else (ref_cost - K_strike - premium) * Y
 st.caption(
@@ -170,7 +170,7 @@ with st.expander(f"💡 The option writer's side (whoever sold you the {option_n
     fig3.update_xaxes(title="Spot price at delivery, P (€/MWh)")
     fig3.update_yaxes(title="Writer's profit (€)")
     fig3.update_layout(height=300, margin=dict(t=20), showlegend=False)
-    st.plotly_chart(fig3, use_container_width=True)
+    st.plotly_chart(fig3, width='stretch')
 
 st.divider()
 st.subheader("4. Which hedge actually reduces your risk?")
@@ -189,7 +189,7 @@ scen_df = pd.DataFrame([
 if "hedge_scenarios" not in st.session_state:
     st.session_state.hedge_scenarios = scen_df
 edited_scen = st.data_editor(st.session_state.hedge_scenarios, num_rows="fixed",
-                              use_container_width=True, key="hedge_scenario_editor")
+                              width='stretch', key="hedge_scenario_editor")
 st.session_state.hedge_scenarios = edited_scen
 
 probs = edited_scen["Probability (%)"].to_numpy(dtype=float)

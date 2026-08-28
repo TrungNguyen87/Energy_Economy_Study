@@ -73,7 +73,7 @@ with left:
     st.caption("Edit, add or remove rows (double-click a cell; use the ➕ row at the bottom to add a generator).")
     edited = st.data_editor(
         st.session_state.shadow_price_fleet, num_rows="dynamic",
-        use_container_width=True, key="shadow_price_fleet_editor",
+        width='stretch', key="shadow_price_fleet_editor",
     )
     st.session_state.shadow_price_fleet = edited
 with right:
@@ -122,9 +122,9 @@ fig.add_trace(go.Bar(x=names, y=q_opt, marker_color="#2563eb", name="Dispatched"
 fig.add_trace(go.Bar(x=names, y=caps - q_opt, marker_color="#e2e8f0", name="Unused capacity"))
 fig.add_hline(y=K, line=dict(color="#dc2626", dash="dot"),
               annotation_text=f"Line capacity K = {K:.0f} MW", annotation_position="top left")
-fig.update_layout(barmode="stack", height=360, margin=dict(t=40),
-                   yaxis_title="MW", legend=dict(orientation="h", y=1.15))
-st.plotly_chart(fig, use_container_width=True)
+fig.update_layout(barmode="stack", height=400, margin=dict(t=40, b=10),
+                   yaxis_title="MW", legend=dict(orientation="h", y=-0.2))
+st.plotly_chart(fig, width='stretch')
 
 st.divider()
 st.subheader("3. KKT conditions: where the shadow prices come from")
@@ -171,7 +171,7 @@ for name, cap, cost, q, m in zip(names, caps, costs, q_opt, mu):
         "(π−cᵢ)−μᵢ−λ": round(stationarity, 4),
     })
 kkt_df = pd.DataFrame(kkt_rows)
-st.dataframe(kkt_df, use_container_width=True, hide_index=True)
+st.dataframe(kkt_df, width='stretch', hide_index=True)
 st.markdown(f"Shared line multiplier: **λ = €{lam:.2f}/MWh** "
             f"({'binding 🔒' if abs(q_opt.sum() - K) < 1e-6 else 'slack, so λ = 0'}).")
 

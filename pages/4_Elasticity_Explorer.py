@@ -75,7 +75,7 @@ with c2:
     fig.update_xaxes(title="Quantity Q")
     fig.update_yaxes(title="Price p (€)")
     fig.update_layout(height=340, margin=dict(t=30), title="Demand curve")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width='stretch')
 
     fig2 = go.Figure()
     fig2.add_trace(go.Scatter(x=Qs, y=revenue, mode="lines", name="Revenue R = p·Q",
@@ -84,7 +84,7 @@ with c2:
     fig2.update_xaxes(title="Quantity Q")
     fig2.update_yaxes(title="Revenue (€)")
     fig2.update_layout(height=280, margin=dict(t=20), title="Revenue: maximised exactly where η = −1")
-    st.plotly_chart(fig2, use_container_width=True)
+    st.plotly_chart(fig2, width='stretch')
 
 st.divider()
 st.subheader("Worked example from the lecture")

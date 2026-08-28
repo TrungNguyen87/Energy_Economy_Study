@@ -9,8 +9,9 @@ A cold read of the app as a total beginner would experience it, checked against 
 lecture and exercise sheet in `ee-25/` and `electricity_markets/`, plus what's shipped so
 far and what's next over the coming year.
 
-**At a glance (28 Aug 2026):** 19 Streamlit pages · 27 lectures reviewed · 31 exercise
-problems reviewed · 62 quiz questions · 9 new pages shipped since the original review.
+**At a glance (28 Aug 2026):** 21 Streamlit pages · 27 lectures reviewed · 31 exercise
+problems reviewed · 62 quiz questions · 11 new pages shipped since the original review.
+Q1-Q4 are all complete.
 
 ## Source materials, mapped
 
@@ -179,6 +180,26 @@ Concrete, tested changes already in the working tree:
   landing page shows a "Welcome back" summary with a one-click reset. Verified with full
   scripted playthroughs of all three (quiz round ×2 to check cross-round merging, a
   Practice Problems check, a full 10-round trading game).
+- **Mobile pass**: verified with real Playwright screenshots at a 390×844 mobile
+  viewport (not just `AppTest`, which never renders actual pixels) across the landing
+  page and six representative pages. Found and fixed two genuine bugs invisible to any
+  exception-based test: Merit Order's derivation tabs truncating on a narrow screen, and
+  two bar-chart legends (Multi-Zone, Shadow Prices) overlapping Plotly's own toolbar.
+  Also angled long x-axis labels on three charts and migrated all 59 uses of the
+  soon-to-be-removed `use_container_width=True` to `width='stretch'`.
+- **Instructor Mode** (`pages/19_Instructor_Mode.py`): export/upload class dashboard, no
+  login or server required — students download a small results file, an instructor
+  uploads however many they collect. Required teaching `graded_check()` to also return
+  *which* labelled parts were missed (not just a score), since Practice Problems' part
+  labels are stable across randomised replays. Verified end-to-end with two synthetic
+  student uploads via `AppTest`'s `file_uploader.upload()`.
+- **Capstone Case Study** (`pages/20_Capstone_Case_Study.py`): one continuous story
+  (fictional Syldavia, from the FIAS course's own FIT exercise) threading merit order,
+  investment, support schemes, screening curves, carbon policy, gas double
+  marginalisation, cross-border congestion, hedging and tariff design into one running
+  example. Caught a genuine, silent bug while screenshotting it: `add_shape()`
+  rectangles don't auto-scale Plotly's axes, so the merit-order chart rendered as an
+  empty box despite correct underlying numbers, until an explicit `range=` was added.
 
 ## Making the rest of the exercises interactive
 
@@ -234,14 +255,40 @@ Each quarter closes a gap identified above, in the order a beginner actually hit
   in-progress; wasn't in the original Q3 list but fits the same "harder mechanics" theme
   and was one of the six remaining `Ex_1`-`Ex_6` topics)
 
-**Q4 · Retention & polish — make it stick across sessions** *(now the active quarter: Q1-Q3 are complete)*
+**Q4 · Retention & polish — make it stick across sessions** *(complete as of 2026-08-28)*
 
-- ✅ ~~Persist quiz/practice/game progress across restarts~~ — shipped 2026-08-28 as
+- ✅ ~~Persist quiz/practice/game progress across restarts~~ — shipped as
   `data/progress_store.py` (local file, not an account system — see "Shipped so far")
-- Mobile pass on multi-column layouts (equation triptychs, wide data editors)
-- Instructor mode: assign a problem set, see common wrong answers across a class
-- Full-course capstone: one long-form review mixing every simulator's numbers into a
-  single case study
+- ✅ ~~Mobile pass on multi-column layouts~~ — verified with real mobile-viewport
+  screenshots, not just `AppTest`; found and fixed two genuine layout bugs (tab-label
+  truncation, a chart legend overlapping Plotly's toolbar) plus a broad
+  `use_container_width` → `width=` migration
+- ✅ ~~Instructor mode: assign a problem set, see common wrong answers across a class~~ —
+  shipped as `pages/19_Instructor_Mode.py` (export/upload, not a shared account)
+- ✅ ~~Full-course capstone: one long-form review mixing every simulator's numbers into a
+  single case study~~ — shipped as `pages/20_Capstone_Case_Study.py`
+
+## What's next: candidate Q5
+
+Q1 through Q4 are now all complete. Nothing here is committed to yet; these are options
+for wherever the project goes next, roughly in the order they'd likely matter most:
+
+- **The one remaining Q1 carryover**: roll `graded_check()` out to the LCOE and
+  Congestion pages' own "try this" boxes, for consistency with Practice Problems.
+- **Energy Balances still has no dedicated page** (see "Cold read" above) — the one
+  early-course topic (units, capacity factor, full-load hours) that's guide-only while
+  every later topic now has an interactive page.
+- **Instructor Mode's assignment concept is still per-upload**, not a saved, shareable
+  "assignment code" — an instructor currently re-picks the assignment each session.
+- **The Capstone is one fixed scenario** (Syldavia). A second, differently-shaped case
+  study (e.g. a real published national grid's numbers) would test whether the
+  "same numbers carried through" pattern holds up outside its original scaffolding.
+- **A real content & correctness pass**: the earlier, superseded 2026-08-28 draft plan
+  (before this roadmap was found) proposed systematically checking every page's
+  formulas, defaults and worked examples against the underlying `ee-25/*.tex` decks and
+  `electricity_markets/Ex_*` solutions. That review never happened; everything shipped
+  since has been spot-verified against its own specific source (see each "Shipped so
+  far" entry), but no page has had an exhaustive line-by-line check.
 
 ## Open items — resolved 2026-08-28
 

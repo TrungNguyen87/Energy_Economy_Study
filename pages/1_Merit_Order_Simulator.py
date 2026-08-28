@@ -98,7 +98,7 @@ with left:
     edited = st.data_editor(
         st.session_state.fleet,
         num_rows="dynamic",
-        use_container_width=True,
+        width='stretch',
         key="fleet_editor",
     )
     st.session_state.fleet = edited
@@ -206,7 +206,7 @@ with right:
     fig.update_yaxes(title="Marginal cost (€/MWh)",
                       range=[0, max(fleet["Effective marginal cost (€/MWh)"].max() * 1.2, 50)])
     fig.update_layout(height=480, showlegend=False, margin=dict(t=30, b=10))
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width='stretch')
 
     if clearing_price is None and demand >= total_capacity:
         st.error(
@@ -230,7 +230,7 @@ if len(dispatched):
     if clearing_price is not None:
         show["Revenue (€/h, ×1000 for GW)"] = (show["Dispatched (GW)"] * clearing_price).round(1)
         show["Contribution margin (€/MWh)"] = (clearing_price - show["Effective marginal cost (€/MWh)"]).round(1)
-    st.dataframe(show.round(2), use_container_width=True, hide_index=True)
+    st.dataframe(show.round(2), width='stretch', hide_index=True)
 
 st.divider()
 st.subheader("How today's numbers were produced")
@@ -239,15 +239,12 @@ st.caption(
     "whole derivation recalculates, so you can watch which step your change travels through."
 )
 
-t1, t2, t3 = st.tabs([
-    "① Weather → available capacity",
-    "② CO₂ price → effective cost",
-    "③ Demand → clearing price",
-])
+t1, t2, t3 = st.tabs(["① Weather", "② CO₂ price", "③ Demand"])
 
 WEATHER_CF = {"Wind": wind_cf, "Solar": solar_cf}
 
 with t1:
+    st.caption("Weather → available capacity")
     st.latex(r"\hat{P}_i = P_i^{\mathrm{nom}} \times CF_i")
     st.markdown(f"With **wind at {wind_cf:.0%}** and **solar at {solar_cf:.0%}** of nameplate:")
     any_weather = False
@@ -272,6 +269,7 @@ with t1:
         )
 
 with t2:
+    st.caption("CO₂ price → effective cost")
     st.latex(r"c_i^{\mathrm{eff}} = c_i + e_i \times p_{CO_2}")
     if co2_price == 0:
         st.markdown(
@@ -304,6 +302,7 @@ with t2:
     )
 
 with t3:
+    st.caption("Demand → clearing price")
     st.latex(r"p^{*} = c_m^{\mathrm{eff}}, \quad m = \min\Big\{k: \sum_{i \le k}\hat{P}_i \ge D\Big\}")
     st.markdown(
         f"Sorted cheapest first, capacity is added up until it reaches demand of "
@@ -317,7 +316,7 @@ with t3:
               else "not needed this hour")
         for _, row in fleet.iterrows()
     ]
-    st.dataframe(ladder.round(2), use_container_width=True, hide_index=True)
+    st.dataframe(ladder.round(2), width='stretch', hide_index=True)
 
     if clearing_price is not None and len(dispatched):
         mu = dispatched.iloc[-1]

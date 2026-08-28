@@ -24,7 +24,7 @@ if progress:
             bits.append(f"**Quiz Challenge**: {quiz['attempts']} round(s), best streak "
                         f"{quiz.get('best_streak', 0)}, best score {quiz.get('best_pct', 0):.0f}%")
         if pp:
-            n_solved = sum(1 for c, t in pp.values() if c == t)
+            n_solved = sum(1 for v in pp.values() if v["score"][0] == v["score"][1])
             bits.append(f"**Practice Problems**: {n_solved}/5 fully solved")
         if game.get("games_played"):
             bits.append(f"**Power Trader Game**: {game['games_played']} game(s), best profit "
@@ -112,6 +112,12 @@ with col2:
   sheets (tax incidence, merit order, LCOE, congestion, Hotelling's Rule). Type your
   answer into each part, get instant right/wrong feedback, then hit **New numbers**
   for a fresh version once you've got it.
+- **Capstone Case Study**: one continuous story, following a single fictional country
+  through every stage of the course with the same numbers carried from section to
+  section, three sliders driving the whole thing.
+- **Instructor Mode**: students export a small results file, an instructor uploads
+  however many they collect to see class-wide completion rates and the most commonly
+  missed parts, no login or server required.
         """
     )
 
@@ -142,6 +148,8 @@ If you're brand new to the material, a sensible order is:
    Double Marginalisation** and **Hedging Payoff Builder** (the topics beyond the core
    supply-and-demand loop: retail pricing, subsidies, externalities, vertical market
    power, and risk)
+9. **Capstone Case Study** (once every page above makes sense on its own, see them all
+   pull together in one running example)
 
 Have fun, and remember that in real electricity markets, the stakes are usually higher
 than your score here, but the logic is exactly the same.

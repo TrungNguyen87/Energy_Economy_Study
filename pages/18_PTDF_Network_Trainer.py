@@ -59,7 +59,7 @@ net_col, diag_col = st.columns([1, 1.3])
 with net_col:
     st.caption("Bus **1** is fixed as the reference. Edit reactances/capacities, or the from/to buses.")
     edited_lines = st.data_editor(st.session_state.ptdf_lines, num_rows="fixed",
-                                    use_container_width=True, key="ptdf_lines_editor")
+                                    width='stretch', key="ptdf_lines_editor")
     st.session_state.ptdf_lines = edited_lines
 
 lines_df = edited_lines.dropna()
@@ -102,7 +102,7 @@ H_df = pd.DataFrame(H, index=line_labels, columns=[f"P at bus {b}" for b in buse
 
 with diag_col:
     st.markdown("**PTDF matrix H** (MW of flow per MW of net injection):")
-    st.dataframe(H_df.style.format("{:.3f}"), use_container_width=True)
+    st.dataframe(H_df.style.format("{:.3f}"), width='stretch')
 
 if set(buses) == {"1", "2", "3"} and len(lines) == 3:
     x_map = {(f, t): x for f, t, x in lines}
@@ -143,7 +143,7 @@ for label, f, cap in zip(line_labels, flows, caps):
         "Status": "✅ feasible" if ok else "🚫 OVERLOADED",
     })
 flow_df = pd.DataFrame(flow_rows)
-st.dataframe(flow_df, use_container_width=True, hide_index=True)
+st.dataframe(flow_df, width='stretch', hide_index=True)
 st.markdown(f"Reference bus **{ref_bus}** absorbs **{injections[ref_bus]:.0f} MW** to keep the system balanced.")
 
 if any_violation:
@@ -180,7 +180,7 @@ for b, (x, y) in positions.items():
 fig.update_xaxes(visible=False, range=[-0.5, extra_x + 0.5])
 fig.update_yaxes(visible=False, range=[-0.5, 1.5])
 fig.update_layout(height=380, margin=dict(t=10, b=10))
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width='stretch')
 st.caption("Green = comfortably within capacity, amber ≥ 80% loaded, red = overloaded.")
 
 with st.expander("💡 What should I notice?"):

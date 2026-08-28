@@ -105,7 +105,7 @@ if st.session_state.round > N_ROUNDS:
     st.balloons()
     st.header("🏁 Game over!")
     hist = pd.DataFrame(st.session_state.history)
-    st.dataframe(hist.round(1), use_container_width=True, hide_index=True)
+    st.dataframe(hist.round(1), width='stretch', hide_index=True)
 
     total_profit = st.session_state.cum_profit
     total_benchmark = st.session_state.cum_benchmark
@@ -272,4 +272,4 @@ else:
 if st.session_state.history:
     with st.expander("📜 Round-by-round history"):
         st.dataframe(pd.DataFrame(st.session_state.history).round(1),
-                     use_container_width=True, hide_index=True)
+                     width='stretch', hide_index=True)

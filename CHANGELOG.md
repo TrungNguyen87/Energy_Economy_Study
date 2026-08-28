@@ -11,19 +11,14 @@ This project has no versioned releases; entries are grouped by date (`YYYY-MM-DD
 
 ### Planned
 
-The authoritative plan is **`ROADMAP.md`**. Q1, Q2 and Q3 are complete. **Q4 (Retention &
-polish)** is in progress:
-
-- ✅ Persist quiz/practice/game progress across restarts — shipped 2026-08-28, see below
-- Mobile pass on multi-column layouts (equation triptychs, wide data editors)
-- Instructor mode: assign a problem set, see common wrong answers across a class
-- Full-course capstone mixing every simulator's numbers into one long-form case study
-- Lower-priority carryover from Q1: roll `graded_check()` out to the LCOE and Congestion
-  pages' own "try this" boxes
+The authoritative plan is **`ROADMAP.md`**. Q1, Q2, Q3 and Q4 are all now complete: every
+planned roadmap item has shipped. See `ROADMAP.md` for what's still open (only the
+lower-priority Q1 carryover: roll `graded_check()` out to the LCOE and Congestion pages'
+own "try this" boxes) and for ideas on what a future Q5 might cover.
 
 ### In progress
 
-- _Q4's remaining three items (mobile pass, instructor mode, capstone) — not yet started._
+- _Nothing currently in progress — awaiting direction on what's next._
 
 ## 2026-08-28
 
@@ -120,6 +115,76 @@ polish)** is in progress:
   10-round Power Trader game (confirmed `games_played`, `best_profit` and
   `times_beat_benchmark` all land correctly). Also confirmed the landing page's
   "Welcome back" card renders from a populated save file and its reset button empties it.
+
+### Fixed — Q4: mobile pass
+
+Verified with real Playwright screenshots at a 390×844 (iPhone-class) viewport across
+the landing page and six representative pages, not just `AppTest` (which never renders
+actual pixels, so it can't catch a layout or chart-rendering bug). Two genuine bugs
+found and fixed this way, both invisible to any exception-based test:
+
+- **Merit Order Simulator**: the equation-derivation `st.tabs()` labels ("① Weather →
+  available capacity", etc.) were long enough to force horizontal tab-scrolling on a
+  narrow screen, with only a small `›` arrow hinting more tabs existed. Shortened to
+  "① Weather" / "② CO₂ price" / "③ Demand", with the fuller description moved into a
+  `st.caption()` inside each tab body.
+- **Multi-Zone Market Simulator and Transmission Shadow Prices**: both had a bar-chart
+  legend positioned *above* the plot (`legend=dict(orientation="h", y>1)`), which shares
+  that vertical band with Plotly's mode-bar toolbar; on a narrow viewport the two
+  visibly overlapped into an unreadable jumble. Moved both to the below-plot position
+  (`y<0`) already used by every other chart in the app.
+- Also angled the x-axis tick labels (`tickangle`) on three bar charts with long
+  category names (Renewables Support's scheme-revenue chart, Cournot's and Gas Double
+  Marginalisation's market-structure comparisons), which were truncating to ellipses at
+  390px width.
+- Migrated all 59 occurrences of the soon-to-be-removed `use_container_width=True` to
+  `width='stretch'` across every page: clears every deprecation warning in the app and
+  is the officially recommended API going forward for responsive-width components.
+
+### Added — Q4: Instructor Mode
+
+- **`pages/19_Instructor_Mode.py`**: since the app has no login or server, a "class
+  view" works by export and upload instead of a shared account. A "For students" tab
+  packages whatever's in the local `progress_store` (quiz, practice problems, power
+  trader) plus a typed name into a downloadable `.json`; a "For instructors" tab accepts
+  multiple uploads, an optional subset of Practice Problems as "the assignment," and
+  renders a roster, per-problem attempted/solved completion counts, a ranked
+  "most commonly missed parts" list per assigned problem, and class-pooled quiz weak
+  spots (reusing `TOPIC_STUDY_MAP`'s ranking approach).
+- **`graded_check()`** in `data/ui_helpers.py` now also returns which labelled parts
+  were wrong, not just a correct/total count (all 5 Practice Problems' call sites and
+  `report_score()` updated to persist per-part `wrong` labels alongside the score). Part
+  labels (e.g. "a) Q*") are stable across randomised replays, which is what makes
+  cross-student "commonly missed parts" aggregation meaningful in Instructor Mode.
+- Verified end-to-end via `AppTest`'s `file_uploader.upload()`: two synthetic student
+  result files uploaded together produced the correct roster, correct per-problem
+  attempted/solved counts, correctly ranked "most commonly missed parts" (confirmed a
+  part missed by both students ranks above one missed by only one), and correctly
+  pooled class-wide quiz topic misses. Also verified the malformed-file path (a
+  non-JSON upload shows an error, no crash) and the download button's disabled-until-
+  named-entered state.
+
+### Added — Q4: Capstone Case Study
+
+- **`pages/20_Capstone_Case_Study.py`**: one continuous story, following a single
+  fictional country ("Syldavia," borrowed from the FIAS course's own Feed-In Tariff
+  exercise) through merit order, LCOE/NPV for a new wind farm, its support-scheme
+  choice, screening curves, the carbon-price policy debate, a gas-import
+  double-marginalisation backdrop, cross-border congestion with a neighbour
+  ("Borduria"), hedging the new plant's revenue, and the retail tariff a household
+  actually pays, three sliders (demand, carbon price, wind capacity) driving numbers
+  that carry forward through every section, each ending with a link back to its own
+  dedicated page. Fixed a genuine, silent bug while screenshotting it: the merit-order
+  chart's `add_shape()` rectangles don't auto-scale Plotly's axes the way a trace does,
+  so without an explicit `range=`, the chart rendered as an empty 0-4 box despite the
+  underlying numbers (shown correctly in the text below it) being right — caught only
+  by looking at a real screenshot, not by any exception-based test. Also reworked the
+  cross-border congestion section so its "no-trade" local price is derived directly
+  from section 1's own computed clearing price rather than an unrelated fixed number,
+  so the "same numbers carried through" claim in the intro actually holds.
+- Verified with a full parameter sweep (demand × carbon price × wind capacity × line
+  capacity, all at their range extremes) via `AppTest`, clean throughout, plus the
+  mobile screenshot pass described above.
 
 ## 2026-08-27
 

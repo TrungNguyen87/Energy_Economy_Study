@@ -52,7 +52,7 @@ fig_bill.add_trace(go.Bar(y=["Your bill"], x=[tax_ct], name="Taxes & levies",
                             orientation="h", marker_color="#64748b"))
 fig_bill.update_layout(barmode="stack", height=180, margin=dict(t=10, b=10),
                         xaxis_title="ct/kWh", legend=dict(orientation="h", y=-0.4))
-st.plotly_chart(fig_bill, use_container_width=True)
+st.plotly_chart(fig_bill, width='stretch')
 
 st.metric("Total retail price", f"{total_ct:.1f} ct/kWh", f"€{bill:,.0f}/year for {annual_kwh:,.0f} kWh")
 st.caption(
@@ -173,7 +173,7 @@ fig_spiral.add_trace(go.Scatter(x=[s_market * 100], y=[charge_now], mode="marker
 fig_spiral.update_xaxes(title="Market-wide self-consumption share (%)")
 fig_spiral.update_yaxes(title="Network charge (ct/kWh)")
 fig_spiral.update_layout(height=360, margin=dict(t=20), showlegend=False)
-st.plotly_chart(fig_spiral, use_container_width=True)
+st.plotly_chart(fig_spiral, width='stretch')
 
 own_share = st.slider("Your own self-consumption share (rooftop PV covering this % of your demand)",
                        0.0, 0.9, 0.5, 0.05)

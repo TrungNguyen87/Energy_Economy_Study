@@ -114,7 +114,7 @@ fig.add_vline(x=K, line=dict(color="#dc2626", dash="dot"))
 fig.update_xaxes(title="Line capacity K (MW)")
 fig.update_yaxes(title="Congestion rent (€/h)")
 fig.update_layout(height=360, margin=dict(t=20))
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width='stretch')
 
 st.caption(
     "Notice the congestion rent is **zero at both extremes** (no interconnection at all, "

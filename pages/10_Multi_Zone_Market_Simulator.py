@@ -57,7 +57,7 @@ with st.expander("📋 Shared reference data (used across all six examples, from
                     {"Bus": "Eswatini", "Technology": "Hydro", "Capacity (MW)": 600, "Cost (€/MWh)": 0},
                 ]
             ),
-            use_container_width=True, hide_index=True,
+            width='stretch', hide_index=True,
         )
     with ref2:
         st.markdown("**Loads & transmission**")
@@ -72,7 +72,7 @@ with st.expander("📋 Shared reference data (used across all six examples, from
                     {"Item": "Mozambique ↔ Eswatini line", "Value": "100 MW"},
                 ]
             ),
-            use_container_width=True, hide_index=True,
+            width='stretch', hide_index=True,
         )
 
 COLORS = {"Coal": "#44403c", "Wind": "#22c55e", "Gas": "#f97316", "Oil": "#ef4444",
@@ -85,8 +85,8 @@ def dispatch_chart(gens_t, avail=None, title="Dispatch"):
     for name in gens_t.columns:
         fig.add_trace(go.Bar(x=gens_t.index.astype(str), y=gens_t[name], name=name,
                               marker_color=COLORS.get(name, "#64748b")))
-    fig.update_layout(barmode="stack", height=360, margin=dict(t=40), title=title,
-                       yaxis_title="MW", legend=dict(orientation="h", y=1.18))
+    fig.update_layout(barmode="stack", height=400, margin=dict(t=40, b=10), title=title,
+                       yaxis_title="MW", legend=dict(orientation="h", y=-0.25))
     return fig
 
 
@@ -167,11 +167,11 @@ staircase.
     else:
         c1, c2 = st.columns([1, 1])
         with c1:
-            st.plotly_chart(dispatch_chart(r["generators_t"]), use_container_width=True)
+            st.plotly_chart(dispatch_chart(r["generators_t"]), width='stretch')
         with c2:
             price_metrics(r["marginal_price"].iloc[0])
             st.dataframe(r["generators_t"].T.rename(columns={0: "MW dispatched"}),
-                         use_container_width=True)
+                         width='stretch')
             st.caption(f"Total system cost: €{r['objective']:.0f}/h")
 
         st.info(
@@ -216,16 +216,16 @@ allows.
         network_diagram({"Mozambique": (-1, 0), "South Africa": (1, 0)},
                          [("MZ-SA", "Mozambique", "South Africa", K, flow)],
                          prices.to_dict() if len(prices) else {}),
-        use_container_width=True,
+        width='stretch',
     )
 
     c1, c2 = st.columns([1, 1])
     with c1:
-        st.plotly_chart(dispatch_chart(r["generators_t"]), use_container_width=True)
+        st.plotly_chart(dispatch_chart(r["generators_t"]), width='stretch')
     with c2:
         price_metrics(prices)
         st.dataframe(r["generators_t"].T.rename(columns={0: "MW dispatched"}),
-                     use_container_width=True)
+                     width='stretch')
 
     st.info(
         "Drag the line capacity **down to 0**: the two markets fully separate. Mozambique "
@@ -284,15 +284,15 @@ real European power exchange whenever their interconnector is congested.
                 ],
                 prices.to_dict(),
             ),
-            use_container_width=True,
+            width='stretch',
         )
         c1, c2 = st.columns([1, 1])
         with c1:
-            st.plotly_chart(dispatch_chart(r["generators_t"]), use_container_width=True)
+            st.plotly_chart(dispatch_chart(r["generators_t"]), width='stretch')
         with c2:
             price_metrics(prices)
             st.dataframe(r["generators_t"].T.rename(columns={0: "MW dispatched"}),
-                         use_container_width=True)
+                         width='stretch')
 
         n_prices = prices.round(2).nunique()
         if n_prices == 1:
@@ -349,7 +349,7 @@ consumer's willingness to pay.
 
     c1, c2 = st.columns([1, 1])
     with c1:
-        st.plotly_chart(dispatch_chart(plot_t), use_container_width=True)
+        st.plotly_chart(dispatch_chart(plot_t), width='stretch')
     with c2:
         price_metrics(r["marginal_price"].iloc[0])
         st.metric("Industrial demand served", f"{served:.0f} / {industrial_cap:.0f} MW",
@@ -399,14 +399,14 @@ itself every hour.
     r = solve(net)
 
     st.plotly_chart(dispatch_chart(r["generators_t"], title="Dispatch by hour"),
-                     use_container_width=True)
+                     width='stretch')
 
     fig_price = go.Figure()
     fig_price.add_trace(go.Scatter(x=snapshots, y=r["marginal_price"]["South Africa"],
                                     mode="lines+markers", line=dict(color="#dc2626", width=3)))
     fig_price.update_layout(height=260, margin=dict(t=30), title="Clearing price by hour",
                              xaxis_title="Hour", yaxis_title="€/MWh")
-    st.plotly_chart(fig_price, use_container_width=True)
+    st.plotly_chart(fig_price, width='stretch')
 
     st.info(
         "Notice the price only moves when the **marginal generator changes**: it's flat "
@@ -457,7 +457,7 @@ energy capacity.
     r = solve(net)
 
     st.plotly_chart(dispatch_chart(r["generators_t"], title="Dispatch by hour (with storage)"),
-                     use_container_width=True)
+                     width='stretch')
 
     c1, c2 = st.columns(2)
     with c1:
@@ -468,7 +468,7 @@ energy capacity.
         fig_p.update_layout(height=260, margin=dict(t=30),
                              title="Storage dispatch (+discharge / −charge)",
                              xaxis_title="Hour", yaxis_title="MW")
-        st.plotly_chart(fig_p, use_container_width=True)
+        st.plotly_chart(fig_p, width='stretch')
     with c2:
         fig_soc = go.Figure()
         fig_soc.add_trace(go.Scatter(x=snapshots, y=r["storage_soc_t"]["PumpedHydro"],
@@ -476,7 +476,7 @@ energy capacity.
                                       line=dict(color="#eab308", width=3)))
         fig_soc.update_layout(height=260, margin=dict(t=30), title="State of charge",
                                xaxis_title="Hour", yaxis_title="MWh")
-        st.plotly_chart(fig_soc, use_container_width=True)
+        st.plotly_chart(fig_soc, width='stretch')
 
     fig_price = go.Figure()
     fig_price.add_trace(go.Scatter(x=snapshots, y=r_base["marginal_price"]["South Africa"],
@@ -485,10 +485,10 @@ energy capacity.
     fig_price.add_trace(go.Scatter(x=snapshots, y=r["marginal_price"]["South Africa"],
                                     mode="lines+markers", name="With storage",
                                     line=dict(color="#dc2626", width=3)))
-    fig_price.update_layout(height=280, margin=dict(t=30), title="Clearing price: with vs. without storage",
+    fig_price.update_layout(height=320, margin=dict(t=30, b=10), title="Clearing price: with vs. without storage",
                              xaxis_title="Hour", yaxis_title="€/MWh",
-                             legend=dict(orientation="h", y=1.2))
-    st.plotly_chart(fig_price, use_container_width=True)
+                             legend=dict(orientation="h", y=-0.3))
+    st.plotly_chart(fig_price, width='stretch')
 
     savings = r_base["objective"] - r["objective"]
     m1, m2 = st.columns(2)

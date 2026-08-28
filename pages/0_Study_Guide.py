@@ -92,13 +92,13 @@ with nav2:
         data=PDF_PATH.read_bytes(),
         file_name="electricity_markets_primer.pdf",
         mime="application/pdf",
-        use_container_width=True,
+        width='stretch',
     )
 
 p1, p2, p3 = st.columns([1, 4, 1])
 with p1:
     st.button("← Previous", on_click=go_to_page, args=(st.session_state.guide_page_num - 1,),
-               disabled=st.session_state.guide_page_num <= 1, use_container_width=True)
+               disabled=st.session_state.guide_page_num <= 1, width='stretch')
 with p2:
     st.slider(
         f"Page {st.session_state.guide_page_num} of {n_pages}", 1, n_pages,
@@ -107,11 +107,11 @@ with p2:
     )
 with p3:
     st.button("Next →", on_click=go_to_page, args=(st.session_state.guide_page_num + 1,),
-               disabled=st.session_state.guide_page_num >= n_pages, use_container_width=True)
+               disabled=st.session_state.guide_page_num >= n_pages, width='stretch')
 
 st.image(
     render_page(str(PDF_PATH), st.session_state.guide_page_num),
-    use_container_width=True,
+    width='stretch',
 )
 
 st.divider()

@@ -21,15 +21,16 @@ fresh version of the same problem once you've got it.
 if "pp_score" not in st.session_state:
     # Restore whatever was solved in a previous session (survives a restart); a fresh
     # browser tab on the same machine picks up right where the last one left off.
+    # Shape per problem: {"score": [n_correct, n_total], "wrong": [labels of missed parts]}.
     st.session_state.pp_score = dict(progress_store.get("practice_problems", {}))
     if st.session_state.pp_score:
-        n_solved = sum(1 for c, t in st.session_state.pp_score.values() if c == t)
+        n_solved = sum(1 for v in st.session_state.pp_score.values() if v["score"][0] == v["score"][1])
         st.info(f"💾 Welcome back: you'd already fully solved **{n_solved}/5** problems. "
                 f"Scroll down to see where you left off, or hit **New numbers** for a fresh version.")
 
 
-def report_score(problem_id: str, n_correct: int, n_total: int) -> None:
-    st.session_state.pp_score[problem_id] = (n_correct, n_total)
+def report_score(problem_id: str, n_correct: int, n_total: int, wrong_labels: list[str] | None = None) -> None:
+    st.session_state.pp_score[problem_id] = {"score": [n_correct, n_total], "wrong": wrong_labels or []}
     progress_store.set_key("practice_problems", st.session_state.pp_score)
     if n_correct == n_total:
         st.balloons() if n_total >= 3 else None
@@ -126,14 +127,14 @@ c_rev = c1.number_input("Tax revenue (€)", value=None, key=f"p1_c_rev_{v}")
 c_dwl = c2.number_input("DWL (€)", value=None, key=f"p1_c_dwl_{v}")
 
 if st.button("✅ Check my answers", key="p1_check"):
-    n, tot = graded_check([
+    n, tot, wrong = graded_check([
         ("a) Q*", a_Q, Q0, ""), ("a) p*", a_p, p0, " €"),
         ("a) CS", a_CS, CS0, ""), ("a) PS", a_PS, PS0, ""),
         ("b) Qₜ", b_Q, Qt, ""), ("b) consumer price", b_pc, p_consumer, " €"),
         ("b) producer price", b_pp, p_producer, " €"),
         ("c) tax revenue", c_rev, TaxRev, " €"), ("c) DWL", c_dwl, DWL, ""),
     ])
-    report_score("p1", n, tot)
+    report_score("p1", n, tot, wrong)
 
 with st.expander("💡 Show full worked solution"):
     st.markdown(
@@ -230,20 +231,22 @@ b_plant = c1.selectbox("b) Marginal plant", plant_names, index=None, key=f"p2_b_
 b_price = c2.number_input("b) Clearing price (€/MWh)", value=None, key=f"p2_b_price_{v}")
 
 if st.button("✅ Check my answers", key="p2_check"):
-    checks = []
+    plant_wrong = []
     for label, student, correct in [("a) marginal plant", a_plant, marginal_a), ("b) marginal plant", b_plant, marginal_b)]:
         if student is None:
             st.warning(f"◻️ **{label}**: no answer selected. (correct: {correct})")
+            plant_wrong.append(label)
         elif student == correct:
             st.success(f"✅ **{label}**: {student} — correct.")
         else:
             st.error(f"❌ **{label}**: you said {student}, correct is **{correct}**.")
-    n_num, tot_num = graded_check([
+            plant_wrong.append(label)
+    n_num, tot_num, num_wrong = graded_check([
         ("a) clearing price", a_price, price_a, " €/MWh"),
         ("b) clearing price", b_price, price_b, " €/MWh"),
     ])
     n_plant = sum(s == c for s, c in [(a_plant, marginal_a), (b_plant, marginal_b)])
-    report_score("p2", n_num + n_plant, tot_num + 2)
+    report_score("p2", n_num + n_plant, tot_num + 2, num_wrong + plant_wrong)
 
 with st.expander("💡 Show full worked solution"):
     st.markdown(
@@ -315,19 +318,21 @@ b_NPV = c1.number_input("b) NPV (€)", value=None, key=f"p3_b_NPV_{v}")
 b_verdict = c2.radio("b) Worth building?", ["Yes", "No"], index=None, key=f"p3_b_verdict_{v}")
 
 if st.button("✅ Check my answers", key="p3_check"):
-    n_num, tot_num = graded_check([
+    n_num, tot_num, num_wrong = graded_check([
         ("a) Q", a_Q, Q, " MWh/a"), ("a) PVF", a_PVF, PVF, ""), ("a) LCOE", a_LCOE, LCOE, " €/MWh"),
         ("b) NPV", b_NPV, NPV, " €"),
     ])
     correct_verdict = "Yes" if NPV > 0 else "No"
     if b_verdict is None:
         st.warning(f"◻️ **b) verdict**: no answer selected. (correct: {correct_verdict})")
+        num_wrong.append("b) verdict")
     elif b_verdict == correct_verdict:
         st.success(f"✅ **b) verdict**: {b_verdict} — correct.")
         n_num += 1
     else:
         st.error(f"❌ **b) verdict**: correct is **{correct_verdict}**.")
-    report_score("p3", n_num, tot_num + 1)
+        num_wrong.append("b) verdict")
+    report_score("p3", n_num, tot_num + 1, num_wrong)
 
 with st.expander("💡 Show full worked solution"):
     st.markdown(
@@ -414,13 +419,13 @@ c_p2 = c3.number_input("c) P₂ (€/MWh)", value=None, key=f"p4_c_p2_{v}")
 c_rent = c4.number_input("c) congestion rent (€/h)", value=None, key=f"p4_c_rent_{v}")
 
 if st.button("✅ Check my answers", key="p4_check"):
-    n, tot = graded_check([
+    n, tot, wrong = graded_check([
         ("a) P₁", a_p1, p1_0, " €/MWh"), ("a) P₂", a_p2, p2_0, " €/MWh"),
         ("b) Q₁", b_Q1, Q1_inf, " MW"), ("b) price", b_p, p_inf, " €/MWh"), ("b) flow", b_flow, F_inf, " MW"),
         ("c) flow", c_flow, F_K, " MW"), ("c) P₁", c_p1, p1_K, " €/MWh"), ("c) P₂", c_p2, p2_K, " €/MWh"),
         ("c) congestion rent", c_rent, rent, " €/h"),
     ])
-    report_score("p4", n, tot)
+    report_score("p4", n, tot, wrong)
 
 with st.expander("💡 Show full worked solution"):
     st.markdown(
@@ -481,8 +486,8 @@ owner never want price to grow faster or slower than the discount rate?
 a_pt = st.number_input(f"a) Price in {years} years (€/MWh)", value=None, key=f"p5_a_pt_{v}")
 
 if st.button("✅ Check my answer", key="p5_check"):
-    n, tot = graded_check([("a) price in the future", a_pt, p_t, " €/MWh")])
-    report_score("p5", n, tot)
+    n, tot, wrong = graded_check([("a) price in the future", a_pt, p_t, " €/MWh")])
+    report_score("p5", n, tot, wrong)
 
 with st.expander("💡 Show full worked solution"):
     st.markdown(
@@ -508,8 +513,8 @@ st.divider()
 # Overall score
 # =========================================================================================
 if st.session_state.pp_score:
-    total_c = sum(c for c, _ in st.session_state.pp_score.values())
-    total_t = sum(t for _, t in st.session_state.pp_score.values())
+    total_c = sum(v["score"][0] for v in st.session_state.pp_score.values())
+    total_t = sum(v["score"][1] for v in st.session_state.pp_score.values())
     st.subheader(f"📊 Your score so far: {total_c}/{total_t} parts correct across {len(st.session_state.pp_score)} problem(s) checked")
 
 st.caption(

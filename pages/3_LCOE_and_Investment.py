@@ -242,7 +242,7 @@ fig.add_vline(x=hurdle_rate * 100, line=dict(color="#059669", dash="dot"))
 fig.update_xaxes(title="Discount rate (%)")
 fig.update_yaxes(title="NPV (€)")
 fig.update_layout(height=380, margin=dict(t=20))
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width='stretch')
 
 st.caption("💡 Notice how sensitive NPV is to the discount rate. The same project can flip from "
            "worthwhile to worthless as the hurdle rate rises, exactly as in the PV plant example "
@@ -260,7 +260,7 @@ ref = pd.DataFrame(
         {"Technology": "Solar PV", "Lifetime (a)": 25, "Capex (€/kW)": 750, "Fixed O&M (€/kW/a)": 25, "Marginal cost (€/MWh)": 0},
     ]
 )
-st.dataframe(ref, use_container_width=True, hide_index=True)
+st.dataframe(ref, width='stretch', hide_index=True)
 st.caption("Source: DIW Data Documentation (2013), as used in the lecture slides. Try plugging these "
            "into the calculator above with realistic full-load hours to reproduce LCOE crossing points "
            "from the screening-curve lecture.")

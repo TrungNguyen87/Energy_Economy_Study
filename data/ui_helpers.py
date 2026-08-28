@@ -87,18 +87,24 @@ TOPIC_STUDY_MAP: dict[str, tuple[int, str | None, str, str, int]] = {
 }
 
 
-def graded_check(rows: list[tuple[str, float | None, float, str]], tol_pct: float = 3.0) -> tuple[int, int]:
+def graded_check(
+    rows: list[tuple[str, float | None, float, str]], tol_pct: float = 3.0
+) -> tuple[int, int, list[str]]:
     """Render pass/fail feedback for a set of (label, student_value, correct_value, unit) rows.
 
     Used by the Practice Problems page to auto-grade a guided answer box against a value
     computed live from the problem's current (possibly randomised) parameters. A tolerance
     of a few percent absorbs rounding in the student's own arithmetic without being so loose
-    that a wrong method still passes.
+    that a wrong method still passes. Returns (n_correct, n_total, wrong_labels): labels are
+    static part descriptions (e.g. "a) Q*"), stable across randomised replays, so Instructor
+    Mode can aggregate "which part gets missed most" across many students' saved results.
     """
     n_correct = 0
+    wrong_labels: list[str] = []
     for label, student, correct, unit in rows:
         if student is None:
             st.warning(f"◻️ **{label}**: no answer entered. (correct: {correct:.2f}{unit})")
+            wrong_labels.append(label)
             continue
         tol = max(abs(correct) * tol_pct / 100, 0.05)
         if abs(student - correct) <= tol:
@@ -106,7 +112,8 @@ def graded_check(rows: list[tuple[str, float | None, float, str]], tol_pct: floa
             st.success(f"✅ **{label}**: {student:g}{unit} — correct.")
         else:
             st.error(f"❌ **{label}**: you said {student:g}{unit}, correct is **{correct:.2f}{unit}**.")
-    return n_correct, len(rows)
+            wrong_labels.append(label)
+    return n_correct, len(rows), wrong_labels
 
 
 def equation(latex: str, symbols: dict[str, str] | None = None, key: str | None = None) -> None:

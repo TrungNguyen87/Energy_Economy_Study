@@ -116,6 +116,19 @@ credited again in that section below.
   and every parameter editable. Solved live with `scipy.optimize.linprog`, no PyPSA or
   commercial-solver dependency required.
 
+**Review & classroom**
+
+- `20_Capstone_Case_Study.py`: one continuous story, following a single fictional
+  country (Syldavia, borrowed from the course's own Feed-In Tariff exercise) through
+  every stage of the course, with the same numbers carried from section to section.
+  Three sliders drive the whole thing; every section links back to its own dedicated
+  page to go deeper.
+- `19_Instructor_Mode.py`: since the app has no login or server-side database, a
+  "class view" works by export and upload instead of a shared account. Students export a
+  small results file from the app's local save data; an instructor uploads however many
+  they collect to see a roster, assignment completion rates, the most commonly missed
+  parts on each Practice Problem, and class-wide quiz weak spots.
+
 ## Running it locally
 
 ```bash
@@ -144,6 +157,8 @@ navigate between pages.
     Double Marginalisation** and **Hedging Payoff Builder**: the topics beyond the core
     supply-and-demand loop, retail pricing, subsidies, externalities, vertical market
     power, and risk management
+11. **Capstone Case Study**: once every page above makes sense on its own, see them all
+    pull together in one continuous, running example
 
 ## Project structure
 
@@ -180,4 +195,8 @@ electricity-markets-lab/
   solver's dual values on each bus's power-balance constraint. It was validated by
   reproducing every published number from PyPSA's own example docs before being wired into
   the Multi-Zone Market Simulator page.
+- `graded_check()` in `ui_helpers.py` returns which specific labelled parts a student got
+  wrong, not just a correct/total count. Practice Problems' answer-box labels (e.g. "a)
+  Q*") are stable across randomised replays, which is what makes Instructor Mode's
+  "most commonly missed parts" view meaningful across many students' saved results.
 - No external data or API calls: everything runs offline once dependencies are installed.
