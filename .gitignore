@@ -1,5 +1,6 @@
 __pycache__/
 *.pyc
+.pytest_cache/
 .streamlit/
 
 # Source course materials (lecture slides, exercise sheets): not redistributed via git,

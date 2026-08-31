@@ -107,6 +107,56 @@ QUESTIONS = [
         "explain": "Capacity factor = average generation / capacity. Full load hours = capacity factor × 8760 h/a.",
         "topic": "Energy Balances",
     },
+    {
+        "q": "A 200 MW wind farm generates 525.6 GWh in a year. What are its capacity factor and full load hours?",
+        "options": [
+            "CF = 30%, FLH = 2628 h/a",
+            "CF = 30%, FLH = 8760 h/a",
+            "CF = 60%, FLH = 5256 h/a",
+            "CF = 26.3%, FLH = 2300 h/a",
+        ],
+        "answer": 0,
+        "explain": "CF = 525,600 MWh / (200 MW × 8760 h) = 0.30, and FLH = 0.30 × 8760 = 2628 h/a. "
+                   "Equivalently FLH = E / P = 525,600 / 200 = 2628 h, which is the faster route.",
+        "topic": "Energy Balances",
+    },
+    {
+        "q": "A chain converts primary energy to final energy at 40% efficiency, then final to useful energy "
+             "at 75%. How much primary energy is needed for 1 PJ of useful energy?",
+        "options": ["0.30 PJ", "1.15 PJ", "3.33 PJ", "8.33 PJ"],
+        "answer": 2,
+        "explain": "Overall efficiency is the product, 0.40 × 0.75 = 0.30, so the primary requirement is "
+                   "1 / 0.30 = 3.33 PJ. Efficiency losses multiply along the chain, which is why savings at "
+                   "the end-use end are worth the most upstream.",
+        "topic": "Energy Balances",
+    },
+    {
+        "q": "Electricity reaches a building at 45% primary-energy efficiency and a gas boiler burns gas at "
+             "90% efficiency. Above roughly what coefficient of performance (COP) does a heat pump use less "
+             "primary energy than the boiler?",
+        "options": ["COP > 1.0", "COP > 2.0", "COP > 3.5", "COP > 4.5"],
+        "answer": 1,
+        "explain": "Break-even is COP* = η_boiler / η_grid = 0.90 / 0.45 = 2.0. Real heat pumps average around "
+                   "3 to 4, so they save primary energy even on a fossil-heavy grid: this is the core energy-balance "
+                   "argument for electrifying heat.",
+        "topic": "Energy Balances",
+    },
+    {
+        "q": "Why can a country's measured primary energy consumption fall when a coal plant is replaced by "
+             "wind farms generating the same electricity?",
+        "options": [
+            "Because electricity demand always falls when renewables are built",
+            "Because under the physical energy content convention the coal plant's waste heat was counted as "
+            "primary energy, while the wind farm's electricity is counted 1-to-1",
+            "Because wind farms are excluded from energy statistics",
+            "Because the electricity is exported rather than consumed",
+        ],
+        "answer": 1,
+        "explain": "A 40%-efficient coal plant books 2.5 units of primary energy per unit of electricity; the "
+                   "wind farm books 1. Nothing physical about the electricity changed, only the accounting "
+                   "convention applied to the fuel that no longer gets burnt.",
+        "topic": "Energy Balances",
+    },
 
     # ---------------------------------------------------------------- Microeconomics
     {

@@ -1,7 +1,7 @@
 # Electricity Markets Lab — Review & Roadmap
 
 *Review & development plan, originally published 27 Aug 2026, extended 28 Aug 2026 as Q2
-and Q3 shipped. Saved locally from the published artifact at
+and Q3 shipped, and again 31 Aug 2026 as Q5 opened. Saved locally from the published artifact at
 <https://claude.ai/code/artifact/5c3d75c3-c9ca-4ec7-aac5-7fd8c2dace00> for local
 log-checking against `CHANGELOG.md`.*
 
@@ -9,9 +9,10 @@ A cold read of the app as a total beginner would experience it, checked against 
 lecture and exercise sheet in `ee-25/` and `electricity_markets/`, plus what's shipped so
 far and what's next over the coming year.
 
-**At a glance (28 Aug 2026):** 21 Streamlit pages · 27 lectures reviewed · 31 exercise
-problems reviewed · 62 quiz questions · 11 new pages shipped since the original review.
-Q1-Q4 are all complete.
+**At a glance (31 Aug 2026):** 22 Streamlit pages · 27 lectures reviewed · 31 exercise
+problems reviewed · 66 quiz questions · 37 automated tests · 12 new pages shipped since
+the original review. Q1-Q4 are complete and closed; Q5 is in progress, and a fresh
+twelve-month plan (Q5-Q8) is set out at the end of this document.
 
 ## Source materials, mapped
 
@@ -24,7 +25,7 @@ well, and everything further from "supply meets demand" is thin or missing.
 | Lecture topic | Interactive today? | Where |
 |---|---|---|
 | Introduction | In guide | Study Guide topic 01; no dedicated simulator (scene-setting) |
-| Energy Balances | In guide | Study Guide topic 02; no dedicated simulator |
+| Energy Balances | Strong | Energy Balances (units, capacity factor, primary-to-useful chain, accounting conventions) |
 | Microeconomic Basics | Strong | Market Clearing Calculator, Elasticity Explorer |
 | Electricity Markets | Strong | Merit Order Simulator, Cournot Duopoly |
 | Energy Trading | Strong | Power Trader Game (bidding) + Hedging Payoff Builder (futures/options/swaps) |
@@ -63,17 +64,23 @@ stop a true beginner cold.
 
 **What still trips up a beginner**
 
-- **Nothing persists.** Quiz streak, practice score, game progress: all gone on refresh.
-  A beginner returning tomorrow starts from zero with no memory of yesterday.
+- ~~Nothing persists.~~ **Fixed 28 Aug** (Q4): `data/progress_store.py` saves quiz,
+  practice and game results to a local file, restored on the next run.
 - **Merit Order still opens on equations first.** The Study Guide now sits ahead of it in
   the nav and covers the concept in prose first, but the simulator page itself still
   leads with three LaTeX formulas rather than a soft on-ramp.
 - ~~Tariff design has no home.~~ **Fixed 28 Aug**: `pages/13_Tariff_Design.py`.
 - ~~Renewables support is one slider, not a page.~~ **Fixed 28 Aug**:
   `pages/14_Renewables_Support.py`.
-- **Energy Balances still has no dedicated page**, and now stands out as the one early
-  topic (lecture 2, units/capacity-factor/full-load-hours) still guide-only, since every
-  later topic now has an interactive page of its own.
+- ~~Energy Balances still has no dedicated page.~~ **Fixed 31 Aug** (Q5):
+  `pages/1_Energy_Balances.py`, deliberately numbered to sit second in the nav, right
+  after the Study Guide and ahead of Merit Order, because it is the vocabulary every
+  later page assumes. With it, all 13 lecture topics that have numbers to interact with
+  now have an interactive page.
+- **The app has had no automated tests until now.** Every "verified against the lecture"
+  claim below was a one-off manual check; nothing stopped a later refactor from silently
+  invalidating one. Partly addressed 31 Aug (see `tests/test_lab.py` below), and the
+  remaining coverage is Q5/Q8 work.
 
 ## Shipped so far
 
@@ -193,6 +200,42 @@ Concrete, tested changes already in the working tree:
   *which* labelled parts were missed (not just a score), since Practice Problems' part
   labels are stable across randomised replays. Verified end-to-end with two synthetic
   student uploads via `AppTest`'s `file_uploader.upload()`.
+- **New page — Energy Balances** (`pages/1_Energy_Balances.py`, Q5): the last course
+  topic without an interactive page of its own. An energy-unit converter across the
+  joule, watt-hour, toe and tce families; a capacity-factor / full-load-hours calculator
+  benchmarked against nine technologies; a Sankey of the primary → final → useful chain
+  with live conversion efficiencies; a heat-pump-versus-gas-boiler comparison of the
+  primary energy behind one identical energy service (with the break-even COP derived as
+  η_boiler/η_grid); and the two rival conventions for booking renewable electricity into
+  a primary energy balance, which differ by a factor of ≈2.6 on physically identical wind
+  farms. Ends with a five-part self-check graded live. Numbered `1_` so it sorts ahead of
+  Merit Order: Streamlit orders pages by `(number, filename)`, so the shared prefix is
+  deliberate and needed no renumbering of the other twenty pages. `TOPIC_STUDY_MAP`'s
+  "Energy Balances" entry now points here instead of back at the Study Guide.
+- **`graded_check()` rolled out to LCOE and Congestion** (Q5, closing the last Q1
+  carryover): both pages already displayed the answer they were teaching, so a "type your
+  answer" box copying Practice Problems verbatim would have graded nothing but reading
+  comprehension. Each instead poses a *perturbed* case the page's own tables don't show,
+  computed live from whatever is currently in the controls: the LCOE page stress-tests the
+  project at 30% fewer full-load hours and a 2-point higher hurdle rate (which flips the
+  default project from build to don't-build); the Congestion page re-solves the market
+  with the interconnector derated to half its capacity, including whether the line still
+  binds at all. Both verified against hand-computed answers.
+- **Quiz bank 62 → 66** (Q5): four Energy Balances questions covering the new page's
+  content (a capacity-factor calculation, a chain-efficiency inversion, the heat-pump
+  break-even COP, and why replacing coal with wind can *shrink* measured primary energy).
+- **Test suite** (`tests/test_lab.py`, Q5): 37 tests, run with `python -m pytest`. Every
+  page is rendered through Streamlit's `AppTest`; each worked example this app claims to
+  reproduce is pinned (Lecture 9's two-node numbers, the `Exercises_2` notebook's
+  λ = €13/MWh and €14,500 profit, the FIAS sheet's PTDF matrix, and each graded
+  self-check); and the data layer's contracts are checked directly (quiz-bank structure,
+  every quiz topic resolving to a page that exists, `graded_check()`'s tolerance and
+  wrong-label reporting, the progress store's round-trip and its corrupt-file fallback).
+  A link-integrity test walks every `st.page_link` target in the repo, which is the exact
+  failure mode a page rename would otherwise cause. Pages must be entered via `app.py` and
+  `switch_page`: run standalone under `AppTest`, any page with a `page_link` raises
+  `KeyError: 'url_pathname'`, which is a harness limitation rather than an app bug and is
+  documented in the test module so the next person doesn't chase it.
 - **Capstone Case Study** (`pages/20_Capstone_Case_Study.py`): one continuous story
   (fictional Syldavia, from the FIAS course's own FIT exercise) threading merit order,
   investment, support schemes, screening curves, carbon policy, gas double
@@ -218,9 +261,10 @@ six more topics worth the same treatment; all six are now done or dropped as red
 | ~~PTDF / network flow feasibility~~ | Ex_3 Q3 | ✅ Shipped — `pages/18_PTDF_Network_Trainer.py`: general N-bus PTDF solver, defaulted to and verified against Ex_3's exact 3-node network | Done |
 | ~~Double marginalisation (gas)~~ | Lecture 11 (Gas Markets) | ✅ Shipped — `pages/16_Gas_Double_Marginalisation.py`: two-stage monopoly importer/pipeline game, Nash vs. cooperative outcome compared | Done |
 
-## Development roadmap (twelve months)
+## Development roadmap, year one (Q1-Q4) — complete
 
-Each quarter closes a gap identified above, in the order a beginner actually hits them.
+Each quarter closed a gap identified above, in the order a beginner actually hits them.
+All four are done; the plan for the next twelve months follows in the section after this.
 
 **Q1 · Foundations — fix the on-ramp**
 
@@ -268,27 +312,104 @@ Each quarter closes a gap identified above, in the order a beginner actually hit
 - ✅ ~~Full-course capstone: one long-form review mixing every simulator's numbers into a
   single case study~~ — shipped as `pages/20_Capstone_Case_Study.py`
 
-## What's next: candidate Q5
+## Development roadmap, year two (Q5-Q8)
 
-Q1 through Q4 are now all complete. Nothing here is committed to yet; these are options
-for wherever the project goes next, roughly in the order they'd likely matter most:
+Q1-Q4 closed the content gaps: every lecture topic with numbers in it now has a page, and
+every page has a verified worked example. The next year is about a different problem. The
+app is now 22 pages and about 8,000 lines with, until this quarter, no automated tests and no
+way for anyone but its author to know whether a change broke a number. Year two makes the
+lab **durable** (it stays correct as it grows), **gradeable** (an instructor can actually
+run a course on it) and **portable** (it works on data other than the examples it ships
+with), in that order, because each depends on the one before it.
 
-- **The one remaining Q1 carryover**: roll `graded_check()` out to the LCOE and
-  Congestion pages' own "try this" boxes, for consistency with Practice Problems.
-- **Energy Balances still has no dedicated page** (see "Cold read" above) — the one
-  early-course topic (units, capacity factor, full-load hours) that's guide-only while
-  every later topic now has an interactive page.
-- **Instructor Mode's assignment concept is still per-upload**, not a saved, shareable
-  "assignment code" — an instructor currently re-picks the assignment each session.
-- **The Capstone is one fixed scenario** (Syldavia). A second, differently-shaped case
-  study (e.g. a real published national grid's numbers) would test whether the
-  "same numbers carried through" pattern holds up outside its original scaffolding.
-- **A real content & correctness pass**: the earlier, superseded 2026-08-28 draft plan
-  (before this roadmap was found) proposed systematically checking every page's
-  formulas, defaults and worked examples against the underlying `ee-25/*.tex` decks and
-  `electricity_markets/Ex_*` solutions. That review never happened; everything shipped
-  since has been spot-verified against its own specific source (see each "Shipped so
-  far" entry), but no page has had an exhaustive line-by-line check.
+**Working rules carried over from year one.** These are constraints on every item below,
+not aspirations: no login, no server, no external API or network call at runtime; every
+number on a page either derives from a source the README credits or is explicitly labelled
+as this app's own model; one `st.latex()` per formula with a plain-language symbol legend
+underneath; every new page cross-links to the pages either side of it in the learning
+order; nothing ships without its worked example pinned in `tests/`.
+
+**Q5 · Close the last content gap, and make correctness durable** *(in progress)*
+
+- ✅ ~~Energy Balances page~~ — shipped as `pages/1_Energy_Balances.py`, so all 13 lecture
+  topics that have numbers to interact with now have a page
+- ✅ ~~Roll `graded_check()` out to LCOE and Congestion~~ — the last Q1 carryover, closed
+- ✅ ~~Automated test suite~~ — `tests/test_lab.py`, 37 tests pinning every reproduced
+  worked example, run with `python -m pytest`
+- ✅ ~~Quiz bank grown to cover the new page~~ — 62 → 66 questions
+- ⬜ **Merit Order's soft on-ramp** — the one open complaint left from the original cold
+  read. The app's flagship page still opens on three LaTeX formulas. Lead instead with the
+  one-sentence idea and a single pre-set example, and put the formulas behind a "show the
+  maths" toggle that is *on* by default for anyone who has already visited the page (the
+  progress store already knows).
+- ⬜ **A self-check on every simulator** — the perturbed-case pattern built this quarter for
+  LCOE and Congestion generalises to Market Clearing, Screening Curves, Cournot, Carbon,
+  Hedging, PTDF and Multi-Zone. Extract it into a `self_check()` helper in
+  `data/ui_helpers.py` rather than copying the block eight times, and have it write results
+  to a new `self_checks` key in the progress store (deliberately separate from
+  `practice_problems`, whose "n/5 solved" shape is depended on by the landing page and
+  Instructor Mode).
+
+**Q6 · Assessment: make the lab something a course can be run on**
+
+Instructor Mode currently proves the export/upload idea works, but an instructor re-picks
+the assignment by hand every session and every student sees different randomised numbers,
+so nothing is comparable across a class.
+
+- ⬜ **Assignment codes.** A short shareable string encoding {which problems, which random
+  seed, a label}. The instructor generates one, students paste it in, Practice Problems
+  seeds its randomisation from it, and the export file carries it. Same numbers for the
+  whole class, still no server. This is the roadmap's oldest unaddressed Instructor Mode
+  limitation.
+- ⬜ **Seeded, reproducible randomisation.** `controls()` in Practice Problems currently
+  calls `np.random.default_rng()` with no seed, so "New numbers" can never be reproduced,
+  which is what blocks grading. Thread a seed through it (the assignment code's, or an
+  explicit one), and pin a seeded problem's expected answers in `tests/`.
+- ⬜ **Aggregate self-checks in Instructor Mode**, once Q5 persists them: which simulator
+  self-check does a class fail most, ranked like the quiz's weak spots already are.
+- ⬜ **Exam mode**: a timed, fixed-length mix of quiz questions and practice parts producing
+  one score and one exportable result, for use as an actual assessment rather than practice.
+
+**Q7 · Beyond the worked example: real data and a second story**
+
+Everything in the app is a small hand-built example, which is why it is comprehensible, and
+also why a student can finish it without ever meeting a messy real dataset.
+
+- ⬜ **A second capstone**, shaped differently from Syldavia: a real published national
+  system's numbers (generation mix, demand, interconnection) carried through the same
+  sections. The point is to test whether the "same numbers all the way through" pattern
+  survives contact with data that wasn't designed to be tidy.
+- ⬜ **Bring your own plant list.** A CSV upload on Merit Order and Screening Curves, with a
+  documented schema and a shipped example file, so a student can stack their own country's
+  fleet. Everything stays local: the file never leaves the browser session.
+- ⬜ **A real load-duration curve** in `data/`, shipped as a small CSV, replacing the
+  approximated curve the Screening Curves page currently generates, with the approximation
+  kept as the default so the page still works as a teaching device.
+- ⬜ **Resource Management is still the thinnest topic** (one Practice Problem on Hotelling's
+  Rule, no page). It is the last "Partial" row in the table at the top of this document, and
+  a Hotelling page with a live extraction-path chart would close it.
+
+**Q8 · Correctness, access and distribution**
+
+- ⬜ **The line-by-line source verification pass.** Proposed in the superseded 2026-08-28
+  draft and never done: check every page's formulas, defaults and worked examples against
+  the underlying `ee-25/*.tex` decks and `electricity_markets/Ex_*` solutions, page by
+  page, rather than the per-page spot checks each item above records. **Blocked**: both
+  source folders are gitignored and are not in the repository, so this needs a checkout
+  with the course materials present. Everything else in Q8 can proceed without them.
+- ⬜ **Run the tests on every push** (GitHub Actions, `python -m pytest`). A suite nobody
+  runs decays; this is what makes Q5's work permanent rather than a snapshot.
+- ⬜ **Accessibility pass**: the charts lean on red/green pairs (pass/fail verdicts, the
+  congestion and MAC charts), which is the most common form of colour-blindness. Move to a
+  colour-safe palette and stop encoding any verdict in colour alone.
+- ⬜ **Distribution**: pin `requirements.txt` to tested versions and publish a deployed
+  instance, so a student with no Python can use the lab from a link. Everything about the
+  app already supports this: no login, no server-side state, nothing to configure.
+
+**Definition of done for the year.** Every page carries a graded self-check; a class's
+results are comparable because everyone got the same numbers; at least one page runs on
+real published data; the test suite runs in CI on every push; and the source-verification
+pass is either complete or explicitly recorded as blocked with the reason above.
 
 ## Open items — resolved 2026-08-28
 

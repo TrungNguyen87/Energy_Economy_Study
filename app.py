@@ -53,6 +53,7 @@ Use the sidebar (**›** at the top-left if it's collapsed) to jump between page
 )
 
 st.page_link("pages/0_Study_Guide.py", label="📖 Start here: the Beginner's Study Guide", icon="📖")
+st.page_link("pages/1_Energy_Balances.py", label="⚖️ Then get the units straight: Energy Balances", icon="⚖️")
 
 col1, col2 = st.columns(2)
 
@@ -60,6 +61,9 @@ with col1:
     st.subheader("🧪 Simulators: build intuition")
     st.markdown(
         """
+- **Energy Balances**: the vocabulary everything else assumes. Convert between PJ, TWh and
+  Mtoe, turn a capacity into full-load hours, follow primary energy down the chain to the
+  heat in a room, and see why "share of primary energy" depends on who is counting.
 - **Merit Order Simulator**: stack up generators by cost, move demand, watch the
   clearing price and the *merit order effect* of renewables.
 - **Market Clearing Calculator**: build your own supply & demand curves and solve
@@ -106,7 +110,7 @@ with col2:
 - **Power Trader Game**: run a power plant portfolio for 10 rounds. Bid too high and
   you don't get dispatched; bid below cost and you lose money on every MWh. Beat the
   market.
-- **Quiz Challenge**: 62 exam-style questions pulled straight from the course (15 per
+- **Quiz Challenge**: 66 exam-style questions pulled straight from the course (15 per
   round), shuffled every run, with a streak counter and instant explanations.
 - **Practice Problems**: 5 auto-graded exercises adapted from the course's exercise
   sheets (tax incidence, merit order, LCOE, congestion, Hotelling's Rule). Type your
@@ -135,21 +139,23 @@ poke at exactly that, from a different angle each time.
 If you're brand new to the material, a sensible order is:
 
 0. **Study Guide** (read topics 01-04 at least: they're load-bearing for everything after)
-1. **Merit Order Simulator** (the core mental model of an electricity market)
-2. **Market Clearing Calculator** (the maths behind it: surplus, tax, subsidy)
-3. **Elasticity Explorer** (why electricity behaves differently to other goods)
-4. **LCOE & Investment Calculator** (how a generator decides whether to get built)
-5. **Power Trader Game** (put it all together under pressure)
-6. **Quiz Challenge** (check what stuck)
-7. **Transmission Shadow Prices**, **Multi-Zone Market Simulator** and **PTDF Network
+1. **Energy Balances** (units, capacity factors and the energy chain: every page after this
+   one quotes prices per MWh, so it pays to know exactly what a MWh is)
+2. **Merit Order Simulator** (the core mental model of an electricity market)
+3. **Market Clearing Calculator** (the maths behind it: surplus, tax, subsidy)
+4. **Elasticity Explorer** (why electricity behaves differently to other goods)
+5. **LCOE & Investment Calculator** (how a generator decides whether to get built)
+6. **Power Trader Game** (put it all together under pressure)
+7. **Quiz Challenge** (check what stuck)
+8. **Transmission Shadow Prices**, **Multi-Zone Market Simulator** and **PTDF Network
    Trainer** (once you're comfortable with the ideas, see them solved properly as linear
    programs and real network physics)
-8. **Tariff Design**, **Renewables Support Schemes**, **Carbon Market Simulator**, **Gas
+9. **Tariff Design**, **Renewables Support Schemes**, **Carbon Market Simulator**, **Gas
    Double Marginalisation** and **Hedging Payoff Builder** (the topics beyond the core
    supply-and-demand loop: retail pricing, subsidies, externalities, vertical market
    power, and risk)
-9. **Capstone Case Study** (once every page above makes sense on its own, see them all
-   pull together in one running example)
+10. **Capstone Case Study** (once every page above makes sense on its own, see them all
+    pull together in one running example)
 
 Have fun, and remember that in real electricity markets, the stakes are usually higher
 than your score here, but the logic is exactly the same.

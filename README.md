@@ -46,9 +46,15 @@ credited again in that section below.
 
 - `0_Study_Guide.py`: the Beginner's Study Guide, embedded and jumpable by topic, with a
   "where to practice each idea" grid linking every one of its 13 topics to the matching
-  simulator (Introduction, Energy Balances and The Future have no numbers to interact
-  with and stay linked back to the guide itself; every other topic now has a dedicated
-  page).
+  simulator (Introduction and The Future are scene-setting, with no numbers to interact
+  with, and stay linked back to the guide itself; every other topic has a dedicated page).
+- `1_Energy_Balances.py`: the units and quantities every later page assumes. An energy unit
+  converter (J / Wh / toe / tce families), a capacity-factor and full-load-hours calculator
+  benchmarked against typical technologies, a Sankey of the primary → final → useful energy
+  chain, a heat-pump-versus-gas-boiler comparison of the primary energy behind one energy
+  service, and the two rival conventions for booking renewable electricity into a primary
+  energy balance (which differ by a factor of ≈2.6 on identical wind farms). Ends with a
+  five-part self-check graded live against the numbers you set.
 
 **Simulators: build intuition**
 
@@ -57,7 +63,9 @@ credited again in that section below.
 - `2_Market_Clearing_Calculator.py`: build linear supply & demand curves and solve for
   price, quantity, consumer/producer surplus, taxes, subsidies, price floors and ceilings.
 - `3_LCOE_and_Investment.py`: turn capex/opex assumptions into LCOE, NPV and IRR, the
-  way a project investor would.
+  way a project investor would. Ends with a graded stress test: redo the appraisal for a
+  project whose full-load hours fall 30% and whose hurdle rate rises 2 points, and see
+  whether it still clears the bar.
 - `11_Screening_Curves.py`: plot each technology's annual cost against full-load hours,
   find the utilisation levels where the cheapest choice switches, and read the optimal
   generation mix off an approximated system load duration curve.
@@ -67,7 +75,9 @@ credited again in that section below.
   moves the price. Reaction-function chart, a "play firm 1" panel that proves you can't
   beat the Nash equilibrium, and a competition/Cournot/monopoly welfare comparison.
 - `5_Congestion_Sandbox.py`: connect two regional markets with a limited transmission
-  line and watch congestion rent appear as capacity is squeezed.
+  line and watch congestion rent appear as capacity is squeezed. Ends with a graded
+  exercise (solve the same market with the interconnector derated to half its capacity)
+  checked against a value computed live from whatever parameters are in the boxes.
 - `13_Tariff_Design.py`: build a retail bill from wholesale energy, network charges and
   taxes/levies, see why a flat per-kWh tariff isn't cost-reflective against a peaky vs. a
   steady consumer, and watch the "utility death spiral" emerge as self-consumption rises.
@@ -89,7 +99,7 @@ credited again in that section below.
 - `6_Power_Trader_Game.py`: run a 200 MW CCGT + 150 MW wind portfolio through 10 rounds
   of day-ahead bidding. Learn, by trial and error, why bidding your true marginal cost is
   the weakly dominant strategy in a uniform-price auction.
-- `7_Quiz_Challenge.py`: 62 exam-style multiple-choice questions across all 13 topics
+- `7_Quiz_Challenge.py`: 66 exam-style multiple-choice questions across all 13 topics
   in the course, 15 per round, shuffled every playthrough, with a streak counter, instant
   explanations, and a ranked "what to study first" summary at the end.
 - `8_Practice_Problems.py`: 5 auto-graded exercises adapted from the course's problem sets
@@ -173,11 +183,29 @@ electricity-markets-lab/
 │   ├── ui_helpers.py                   # shared equation rendering, grading + study-plan logic
 │   ├── dispatch_engine.py              # small LP economic-dispatch engine (scipy-based)
 │   └── progress_store.py               # local-file progress persistence (no login, no server)
+├── tests/
+│   └── test_lab.py                     # smoke tests + pinned worked-example regressions
 ├── CHANGELOG.md                        # running log of what's shipped, in progress, planned
 ├── ROADMAP.md                          # the development plan this changelog works from
 ├── requirements.txt
+├── requirements-dev.txt                # adds pytest, for the test suite
 └── .streamlit/config.toml              # theme
 ```
+
+## Running the tests
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest            # note: `python -m`, so the tests run against this
+                            # environment's Streamlit rather than a system-wide pytest
+```
+
+`tests/test_lab.py` renders every page through Streamlit's own `AppTest` harness and pins
+the worked examples this app reproduces from the course, so a refactor cannot silently
+invalidate a "verified against the lecture" claim: Lecture 9's two-node congestion numbers,
+the `Exercises_2` notebook's shadow prices, the FIAS exercise sheet's PTDF matrix, and each
+page's graded self-check. It also checks the quiz bank's structure, that every quiz topic
+resolves to a page that exists, and that every `st.page_link` target in the repo is real.
 
 ## Notes
 

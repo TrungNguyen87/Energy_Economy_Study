@@ -25,8 +25,8 @@ TOPIC_STUDY_MAP: dict[str, tuple[int, str | None, str, str, int]] = {
         2,
     ),
     "Energy Balances": (
-        1, "pages/0_Study_Guide.py", "Study Guide, topic 02",
-        "No dedicated simulator yet: read the Study Guide section on units, capacity factor and full-load hours.",
+        1, "pages/1_Energy_Balances.py", "Energy Balances",
+        "Units, capacity factor and full-load hours, plus the primary/final/useful energy chain: the vocabulary every later topic assumes.",
         3,
     ),
     "Microeconomics": (

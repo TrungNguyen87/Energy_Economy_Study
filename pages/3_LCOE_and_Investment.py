@@ -3,7 +3,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from data.ui_helpers import equation
+from data.ui_helpers import equation, graded_check
 
 st.set_page_config(page_title="LCOE & Investment Calculator", page_icon="📈", layout="wide")
 
@@ -226,6 +226,94 @@ with st.expander("What to try next"):
         "pages/11_Screening_Curves.py",
         label="→ One technology's LCOE at one FLH is a point. See the whole curve on Screening Curves & Generation Mix",
     )
+
+st.divider()
+st.subheader("Check yourself: a stress test")
+st.caption(
+    "The metrics above already answer the question for the inputs you set, so this box asks "
+    "a different one: redo the appraisal for a **worse** version of the same project, without "
+    "touching a single control. Everything is computed live from your current inputs, so the "
+    "correct answers move whenever you change the sliders. Answers are accepted within 3%."
+)
+
+FLH_CUT = 0.30          # the stress case: full load hours fall by this fraction
+RATE_BUMP = 0.02        # ...and the hurdle rate rises by this many percentage points
+
+flh_stress = flh * (1 - FLH_CUT)
+rate_stress = hurdle_rate + RATE_BUMP
+Q_stress = flh_stress * capacity_kw / 1000
+
+st.markdown(
+    f"""
+Your project is financed and built, and then two things go wrong at once: the resource turns
+out to be **{FLH_CUT*100:.0f}% worse than expected** (full-load hours fall from {flh:,.0f} to
+**{flh_stress:,.0f} h/a**) and financing costs rise, so the hurdle rate goes from
+{hurdle_rate*100:.2f}% to **{rate_stress*100:.2f}%**. Every other input is unchanged.
+"""
+)
+
+if Q_stress <= 0:
+    st.info(
+        "Set full-load hours above zero to work this one: a plant that never runs has no "
+        "levelised cost to stress-test."
+    )
+else:
+    PVF_stress = (1 - (1 + rate_stress) ** (-lifetime)) / rate_stress
+    LCOE_stress = (I0 * (1 / PVF_stress) + B) / Q_stress + marginal_cost
+    NPV_stress = -I0 + (market_price * Q_stress - marginal_cost * Q_stress - B) * PVF_stress
+    verdict_stress = "Yes" if NPV_stress > 0 else "No"
+
+    s1, s2, s3 = st.columns(3)
+    ans_Q = s1.number_input("a) New annual production Q (MWh/a)", value=None, key="lcoe_q")
+    ans_PVF = s2.number_input("b) New PVF", value=None, key="lcoe_pvf")
+    ans_LCOE = s3.number_input("c) New LCOE (EUR/MWh)", value=None, key="lcoe_lcoe")
+    s4, s5 = st.columns(2)
+    ans_NPV = s4.number_input("d) New NPV (EUR)", value=None, key="lcoe_npv")
+    ans_verdict = s5.radio("e) Still worth building?", ["Yes", "No"], index=None, key="lcoe_verdict")
+
+    if st.button("✅ Check my answers", key="lcoe_check"):
+        n_ok, n_tot, _wrong = graded_check([
+            ("a) Q", ans_Q, Q_stress, " MWh/a"),
+            ("b) PVF", ans_PVF, PVF_stress, ""),
+            ("c) LCOE", ans_LCOE, LCOE_stress, " €/MWh"),
+            ("d) NPV", ans_NPV, NPV_stress, " €"),
+        ])
+        if ans_verdict is None:
+            st.warning(f"◻️ **e) verdict**: no answer selected. (correct: {verdict_stress})")
+        elif ans_verdict == verdict_stress:
+            st.success(f"✅ **e) verdict**: {ans_verdict} — correct.")
+            n_ok += 1
+        else:
+            st.error(f"❌ **e) verdict**: correct is **{verdict_stress}**.")
+        if n_ok == n_tot + 1:
+            st.success(f"**{n_ok}/{n_tot + 1} correct.** You can run an appraisal without the calculator.")
+        else:
+            st.warning(f"**{n_ok}/{n_tot + 1} correct.** The working is in the expander below.")
+
+    with st.expander("💡 Show the working"):
+        st.markdown(
+            rf"""
+**a)** Production scales one-for-one with full-load hours:
+$Q = {flh_stress:,.0f} \times {capacity_kw:,.0f} / 1000 = {Q_stress:,.0f}$ MWh/a, i.e.
+{FLH_CUT*100:.0f}% below the {Q:,.0f} MWh/a printed at the top of the page.
+
+**b)** $PVF({rate_stress*100:.2f}\%, {lifetime}) = \frac{{1-(1+{rate_stress:.4f})^{{-{lifetime}}}}}{{{rate_stress:.4f}}}
+= {PVF_stress:.3f}$, down from {PVF:.3f}: a higher discount rate makes the same future
+cash flows worth less today.
+
+**c)** $LCOE = \frac{{{I0:,.0f} \times {1/PVF_stress:.4f} + {B:,.0f}}}{{{Q_stress:,.0f}}} + {marginal_cost:.1f}
+= {LCOE_stress:.2f}$ €/MWh, against {LCOE:.2f} €/MWh before. Note it rises for **two**
+independent reasons: fewer MWh to spread the fixed costs over, and a bigger annuity on
+the same capex.
+
+**d)** $NPV = -{I0:,.0f} + ({market_price:.1f} \times {Q_stress:,.0f} - {marginal_cost:.1f} \times {Q_stress:,.0f} - {B:,.0f})
+\times {PVF_stress:.3f} = {NPV_stress:,.0f}$ €.
+
+**e)** {"Still positive, so the project survives the stress case." if NPV_stress > 0 else "Negative, so this project does not survive the stress case."}
+Compare the price of {market_price:.1f} €/MWh against the stressed LCOE of {LCOE_stress:.2f} €/MWh:
+the NPV test and the price-versus-LCOE test always agree.
+"""
+        )
 
 st.divider()
 st.subheader("NPV sensitivity to the discount rate")

@@ -11,14 +11,94 @@ This project has no versioned releases; entries are grouped by date (`YYYY-MM-DD
 
 ### Planned
 
-The authoritative plan is **`ROADMAP.md`**. Q1, Q2, Q3 and Q4 are all now complete: every
-planned roadmap item has shipped. See `ROADMAP.md` for what's still open (only the
-lower-priority Q1 carryover: roll `graded_check()` out to the LCOE and Congestion pages'
-own "try this" boxes) and for ideas on what a future Q5 might cover.
+The authoritative plan is **`ROADMAP.md`**. Q1-Q4 are complete and closed. Q5 is in
+progress: its shipped items are recorded under 2026-08-31 below, and the two still open are
+Merit Order's soft on-ramp (lead with the idea, formulas behind a toggle) and extending the
+new perturbed-case self-check pattern to the remaining simulators behind a shared
+`self_check()` helper. `ROADMAP.md` also now carries a full twelve-month plan for Q5-Q8
+(durability, then assessment, then real data, then correctness & distribution).
 
 ### In progress
 
-- _Nothing currently in progress — awaiting direction on what's next._
+- _Nothing currently in progress._
+
+## 2026-08-31
+
+### Added
+
+- **Energy Balances** (`pages/1_Energy_Balances.py`, Q5): the last course topic without an
+  interactive page of its own, and the one a beginner needs first. An energy-unit converter
+  across the joule, watt-hour, toe and tce families; a capacity-factor / full-load-hours
+  calculator that works from either end (generation or CF) and benchmarks the result against
+  nine technologies; a Sankey of the primary → final → useful energy chain with live
+  transformation and end-use efficiencies; a heat-pump-versus-gas-boiler comparison of the
+  primary energy behind one identical energy service, with the break-even COP derived as
+  η_boiler/η_grid; and the two rival conventions for booking renewable electricity into a
+  primary energy balance (physical energy content vs. partial substitution), which differ by
+  a factor of ≈2.6 on physically identical wind farms. Ends with a five-part self-check
+  graded live against the numbers currently set on the page.
+  Numbered `1_` deliberately: Streamlit sorts pages by `(number, filename)`, so sharing the
+  prefix with Merit Order puts Energy Balances ahead of it in the nav without renumbering
+  the other twenty pages and rewriting every inbound `page_link`.
+- **Graded self-checks on LCOE and Congestion Sandbox** (Q5, closing the last open Q1
+  item). Both pages already display the answer they teach, so a Practice-Problems-style
+  answer box would have graded nothing but reading comprehension. Each instead poses a
+  perturbed case the page's own tables don't show, computed live from whatever is in the
+  controls: LCOE re-runs the appraisal with full-load hours down 30% and the hurdle rate up
+  2 points (which flips the default project from "build it" to "don't"), and Congestion
+  re-solves the market with the interconnector derated to half its capacity, including
+  whether the line still binds at all.
+- **Test suite** (`tests/test_lab.py`, `conftest.py`, `requirements-dev.txt`, Q5): 37 tests,
+  run with `python -m pytest`. Renders every page through Streamlit's `AppTest`; pins every
+  worked example the app claims to reproduce (Lecture 9's two-node congestion numbers, the
+  `Exercises_2` notebook's λ = €13/MWh and €14,500 profit, the FIAS exercise sheet's PTDF
+  matrix, both new self-checks and the Energy Balances page's defaults); checks the quiz
+  bank's structure and that every quiz topic resolves to a page that exists; covers
+  `graded_check()`'s tolerance and wrong-label reporting and the progress store's round-trip
+  and corrupt-file fallback; and walks every `st.page_link` target in the repo, which is the
+  exact failure mode a page rename would otherwise cause.
+- **Four new Energy Balances quiz questions** (62 → 66): a capacity-factor calculation, a
+  chain-efficiency inversion, the heat-pump break-even COP, and why replacing coal with wind
+  can *shrink* a country's measured primary energy.
+
+### Changed
+
+- `TOPIC_STUDY_MAP`'s "Energy Balances" entry now points at the new page instead of back at
+  the Study Guide, so quiz remediation and the Study Guide's own "where to practice each
+  idea" grid both route there. Introduction and The Future remain guide-only by design:
+  they are scene-setting topics with nothing to compute.
+- `app.py`: Energy Balances added to the simulator list, given its own "start here" link
+  under the Study Guide, and inserted at position 1 in the suggested learning order (the
+  rest renumbered). Quiz count updated 62 → 66.
+- `README.md`: new "Running the tests" section, `tests/` and `requirements-dev.txt` in the
+  project structure, Energy Balances documented under "Start here", and the LCOE and
+  Congestion entries updated with their new graded exercises.
+
+### Verified
+
+- Both new self-checks were graded against hand-computed answers before shipping: the
+  Congestion derated case (K = 200 MW → Q₁ = 700 MW, P₁ = 17 €/MWh, P₂ = 39 €/MWh, rent
+  4400 €/h) and the LCOE stress case (Q = 70 MWh/a, PVF = 10.594, LCOE = 136.45 €/MWh,
+  NPV = −34,446 €, verdict "don't build"). Both are now pinned in `tests/test_lab.py`.
+- Energy Balances' own numbers checked by hand: 100 MW at 219 GWh/a → CF 25%, FLH 2190 h/a;
+  a 40%/75% chain → 30% overall, 3.33 PJ of primary per PJ of useful; COP 3.5 on a
+  45%-efficient grid against a 90% boiler → 43% primary-energy saving, break-even COP 2.00;
+  250 TWh of renewables → 8.5% of primary energy under the physical-content convention
+  versus 19.7% under partial substitution.
+- All 22 pages plus the landing page render without exception under `AppTest`, which is now
+  a test rather than a manual pass.
+
+### Known limitations
+
+- `AppTest` cannot run a page standalone if that page calls `st.page_link`: it raises
+  `KeyError: 'url_pathname'` because the page registry only exists when the harness starts
+  from `app.py`. This is a harness limitation, not an app bug (it predates this change and
+  affects every page in the app). The test suite therefore always enters via `app.py` and
+  `switch_page`, and says so in its module docstring.
+- The exhaustive line-by-line verification of every page against the source `ee-25/*.tex`
+  decks and `electricity_markets/Ex_*` solutions is still not done, and is now scheduled as
+  Q8. It is blocked in this checkout: both folders are gitignored and are not present in the
+  repository.
 
 ## 2026-08-28
 

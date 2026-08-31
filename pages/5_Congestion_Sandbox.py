@@ -2,7 +2,7 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-from data.ui_helpers import equation
+from data.ui_helpers import equation, graded_check
 
 st.set_page_config(page_title="Two-Node Congestion Sandbox", page_icon="🔌", layout="wide")
 
@@ -140,4 +140,92 @@ With the defaults above (`a₁=10, b₁=0.01, Q₁ᴮ=500, a₂=13, b₂=0.02, Q
 These match the numbers worked through in Lecture 9. Try dragging K from 0 to 2000 and
 watch the two prices converge.
         """
+    )
+
+
+st.divider()
+st.subheader("Check yourself: halve the line")
+
+st.caption(
+    "The three tables above solve the market for K = 0, K = ∞ and the K you set. This box "
+    "asks for a fourth case they don't show, so you have to run the model yourself: "
+    "everything is computed live from the parameters currently in the boxes at the top of "
+    "the page, so change any of them and the correct answers change too. Within 3% counts."
+)
+
+K_test = K / 2
+
+st.markdown(
+    f"""
+The interconnector is derated to **half its capacity**, from {K:.0f} MW to **{K_test:.0f} MW**.
+Nothing else changes: the two supply curves and both demands stay exactly as you set them.
+Work out the new dispatch, the two local prices and the congestion rent.
+"""
+)
+
+if abs(F_inf) <= K_test:
+    F_test = F_inf
+    Q1_test, Q2_test = Q1_inf, Q2_inf
+    p1_test = p2_test = p_inf
+    congested_test = "No"
+else:
+    F_test = np.sign(F_inf) * K_test
+    Q1_test = demand1 + F_test
+    Q2_test = demand2 - F_test
+    p1_test = a1 + b1 * Q1_test
+    p2_test = a2 + b2 * Q2_test
+    congested_test = "Yes"
+rent_test = abs(p1_test - p2_test) * abs(F_test)
+
+x1, x2, x3 = st.columns(3)
+ans_p1 = x1.number_input("a) Price at node 1, P₁ (€/MWh)", value=None, key="cong_p1")
+ans_p2 = x2.number_input("b) Price at node 2, P₂ (€/MWh)", value=None, key="cong_p2")
+ans_F = x3.number_input("c) Flow 1→2, F (MW)", value=None, key="cong_f")
+x4, x5 = st.columns(2)
+ans_rent = x4.number_input("d) Congestion rent (€/h)", value=None, key="cong_rent")
+ans_congested = x5.radio("e) Is the line congested at this capacity?", ["Yes", "No"],
+                          index=None, key="cong_binding")
+
+if st.button("✅ Check my answers", key="cong_check"):
+    n_ok, n_tot, _wrong = graded_check([
+        ("a) P₁", ans_p1, p1_test, " €/MWh"),
+        ("b) P₂", ans_p2, p2_test, " €/MWh"),
+        ("c) flow", ans_F, F_test, " MW"),
+        ("d) congestion rent", ans_rent, rent_test, " €/h"),
+    ])
+    if ans_congested is None:
+        st.warning(f"◻️ **e) congested?**: no answer selected. (correct: {congested_test})")
+    elif ans_congested == congested_test:
+        st.success(f"✅ **e) congested?**: {ans_congested} — correct.")
+        n_ok += 1
+    else:
+        st.error(f"❌ **e) congested?**: correct is **{congested_test}**.")
+    if n_ok == n_tot + 1:
+        st.success(f"**{n_ok}/{n_tot + 1} correct.** You can solve a two-node market by hand.")
+    else:
+        st.warning(f"**{n_ok}/{n_tot + 1} correct.** The working is in the expander below.")
+
+with st.expander("💡 Show the working"):
+    st.markdown(
+        rf"""
+**Step 1: does the line bind?** Solve the unconstrained market first, by setting the two
+local prices equal with total generation fixed at total demand
+({demand1:.0f} + {demand2:.0f} = {total_demand:.0f} MW). That gives
+$Q_1 = {Q1_inf:.0f}$ MW and a flow of $F = Q_1 - Q_1^B = {Q1_inf:.0f} - {demand1:.0f}
+= {F_inf:.0f}$ MW. Compare $|F| = {abs(F_inf):.0f}$ MW against the derated capacity of
+{K_test:.0f} MW: **{"the line binds, so the flow is capped" if congested_test == "Yes" else "the line does not bind, so nothing changes"}**.
+
+**Step 2: dispatch.** {"Fix the flow at the limit: $F = " + f"{F_test:.0f}" + r"$ MW, so $Q_1 = Q_1^B + F = " + f"{Q1_test:.0f}" + r"$ MW and $Q_2 = Q_2^B - F = " + f"{Q2_test:.0f}" + r"$ MW." if congested_test == "Yes" else "The unconstrained dispatch stands: $Q_1 = " + f"{Q1_test:.0f}" + r"$ MW, $Q_2 = " + f"{Q2_test:.0f}" + r"$ MW."}
+
+**Step 3: prices.** Read each node's price off its own supply curve at its own output:
+$P_1 = {a1:g} + {b1:g} 	imes {Q1_test:.0f} = {p1_test:.2f}$ €/MWh and
+$P_2 = {a2:g} + {b2:g} 	imes {Q2_test:.0f} = {p2_test:.2f}$ €/MWh.
+
+**Step 4: congestion rent.** $|P_1 - P_2| 	imes |F| = |{p1_test:.2f} - {p2_test:.2f}|
+	imes {abs(F_test):.0f} = {rent_test:,.0f}$ €/h.
+{"Prices separate because the line cannot carry all the cheap power that wants to flow." if congested_test == "Yes" else "The prices converge and the rent is zero: an uncongested line earns nothing, however big it is."}
+
+Compare that with the {congestion_rent:,.0f} €/h at your original {K:.0f} MW setting, and
+with the rent-versus-capacity curve above: halving the capacity moves you along that curve.
+"""
     )
